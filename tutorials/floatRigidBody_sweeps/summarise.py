@@ -9,7 +9,8 @@ are up (half the range over t >= T_SETTLED), the largest line tension, and
 the largest partitioned-monolithic heave difference over the same window,
 relative to the monolithic heave amplitude.
 
-Uses only the Python standard library. Writes summary.txt as well.
+Uses only the Python standard library. With no arguments (all sweeps) it
+also writes summary.txt; with sweep names it only prints.
 
 Usage: ./summarise.py [sweep ...]
 """
@@ -20,7 +21,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SWEEPS = ["stiffness", "period", "animation"]
+SWEEPS = ["stiffness", "period", "outer", "animation"]
 COUPLINGS = ["partitioned", "monolithic"]
 
 DEPTH = 0.15     # Water depth [m]
@@ -245,10 +246,12 @@ def main():
         "part-mono: largest partitioned-monolithic heave difference for",
         f"t >= {T_SETTLED:g} s over the monolithic heave amplitude.",
     ]
-    text = "\n".join(output)
+    text = "\n".join(line.rstrip() for line in output)
     print(text)
-    with open(os.path.join(HERE, "summary.txt"), "w") as f:
-        f.write(text + "\n")
+    # Only the full summary replaces summary.txt
+    if not sys.argv[1:]:
+        with open(os.path.join(HERE, "summary.txt"), "w") as f:
+            f.write(text + "\n")
 
 
 if __name__ == "__main__":

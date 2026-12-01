@@ -6,10 +6,10 @@ its mooring line. Like `rigidBodyEndTwist`, each case is run with both
 couplings.
 
 ```sh
-./Allrun [stiffness|period|animation]   # generate, run (NJOBS=10), summarise
-./summarise.py                          # summary only; also written to summary.txt
+./Allrun [stiffness|period|outer|animation]   # generate, run (NJOBS=10), summarise
+./summarise.py [sweep ...]                    # summary only; all sweeps also go to summary.txt
 ./Allclean
-../plot_floatRigidBody_sweeps.py        # plots (Spyder, or SAVE_FIGURES = True)
+../plot_floatRigidBody_sweeps.py              # plots (Spyder, or SAVE_FIGURES = True)
 ```
 
 Each case runs serially on one core and takes about 75 minutes with ten
@@ -50,6 +50,8 @@ line's weight on the box changes very little with E.
 - `stiffness`: line E (and G) relative to base, 1 s waves. Values: 0.25, 1, 4,
   16, 64, 256, 1024
 - `period`: wave period (s), base line. Values: 0.5, 0.6, 0.8, 1.0, 1.25, 1.5
+- `outer`: PIMPLE outer correctors (`nOuterCorrectors`), base line and
+  waves. Values: 1, 2, 3
 - `animation`: none: base, for ParaView (`case.foam`)
 
 - **Stiffness sweep:** the line's axial mode on the box, sqrt(EA/(L m)), goes
@@ -58,6 +60,9 @@ line's weight on the box changes very little with E.
 - **Period sweep:** the wavelength goes from 0.39 to 1.7 m, starting near the
   box's heave period (roughly 0.4 s). The longest period stops at an Ursell
   number of about 18, inside StokesII's range.
+- **Outer corrector sweep:** whether the monolithic coupling, which solves
+  the line and the box together, can run with fewer PIMPLE outer correctors
+  than the partitioned one.
 
 ## Output
 
@@ -121,3 +126,29 @@ than partitioned. The difference is largest for the stiffest lines and the
 0.6 s waves. Run times are within 7% of each other because the
 CFD dominates. Where both couplings finish, the heave differs by 0.2–1.5% of
 its amplitude, except at T0.6 (17%, the largest pitch response).
+
+## Outer corrector results (1 Dec 2026)
+
+Run with a newer build than the results above: the largest line tension is
+0.028 N here against 0.11 N there, with the same heave and pitch, so compare
+`outer` runs only with each other (`nOuter3` is the baseline).
+
+| Outer correctors | Partitioned                         | Monolithic                          |
+| ---------------- | ----------------------------------- | ----------------------------------- |
+| 1                | finished, 4.7 Newton/step, 1398 s   | crashed 0.34 s                      |
+| 2                | finished, 8.7 Newton/step, 2631 s   | finished, 8.7 Newton/step, 2610 s   |
+| 3                | finished, 11.7 Newton/step, 3706 s  | finished, 12.7 Newton/step, 3658 s  |
+
+- **One corrector:** monolithic crashes. From about 0.22 s the box's heave
+  velocity changes sign and roughly doubles every 6 time steps, until the
+  time step collapses: the added-mass instability of a light body (0.124 kg,
+  half submerged) coupled explicitly to the fluid. `beamFoamCoupled` holds
+  the fluid force fixed during its solve and does not apply
+  `accelerationRelaxation`. `FvBeamNewmark` does (0.4 here), so partitioned
+  finishes, with its heave within 2.9% of the 3-corrector run.
+- **Two correctors:** monolithic heave is within 1.3% of the 3-corrector
+  run (partitioned 4.4%), with about 30% less run time. The 3-corrector
+  pair ran 2 cases at once, the others 4, so run times are approximate.
+- Without fluid forces (`../rigidBodyEndTwist/moorFV`,
+  `../rigidFlexibleManipulator/moorFV`), monolithic with one corrector
+  matches three to round-off.

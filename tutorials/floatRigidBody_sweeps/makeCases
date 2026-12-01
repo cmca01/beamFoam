@@ -12,6 +12,7 @@ monolithic (beamFoamCoupled) coupling:
     stiffness  the line's E (and G = E/2.8) relative to base
                (wave period as in base)
     period     the wave period (line as in base)
+    outer      the number of PIMPLE outer correctors (base has 3)
 
 Base: E = 5e6 Pa, line radius 1 mm and length 0.236 m, so EA/L = 66.6 N/m;
 wave period 1 s.
@@ -44,9 +45,14 @@ STIFFNESS_FACTORS = [0.25, 1, 4, 16, 64, 256, 1024]
 # (StokesII holds to about 26)
 PERIODS = [0.5, 0.6, 0.8, 1.0, 1.25, 1.5]
 
+# PIMPLE outer correctors (base has 3): does one outer corrector per time
+# step suffice?
+OUTER_CORRECTORS = [1, 2, 3]
+
 SWEEPS = {
     "stiffness": {f"Ex{f:g}": {"E": f*BASE_E} for f in STIFFNESS_FACTORS},
     "period": {f"T{t:g}": {"period": t} for t in PERIODS},
+    "outer": {f"nOuter{n}": {"nOuter": n} for n in OUTER_CORRECTORS},
     "animation": {"": {"animation": True}},
 }
 
@@ -91,6 +97,12 @@ def make_case(sweep, label, coupling):
         substitute(
             os.path.join(case, "constant", "waveProperties"),
             r"^(\s*wavePeriod\s+)\S+;", rf"\g<1>{settings['period']:g};",
+        )
+
+    if "nOuter" in settings:
+        substitute(
+            os.path.join(case, "system", "fvSolution"),
+            r"^(\s*nOuterCorrectors\s+)\S+;", rf"\g<1>{settings['nOuter']};",
         )
 
     open(os.path.join(case, "case.foam"), "w").close()
