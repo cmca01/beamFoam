@@ -98,7 +98,9 @@ a source checked by hand before it goes in.
         by one Newton iteration.
   \item Results: agrees with analytic and partitioned reference solutions;
         second order in time; stable where the partitioned scheme diverges;
-        one PIMPLE outer corrector is enough, which reduces cost.
+        one PIMPLE outer corrector is enough when fluid forces are small;
+        with a light floating body the fluid--body coupling still needs 2
+        (application section). Do not claim one corrector in general.
   \item Implementation in OpenFOAM (beamFoam / moorFV), with a single switch
         between partitioned and monolithic coupling.
 \end{itemize}
@@ -435,10 +437,33 @@ couplings, and the CFD dominates the cost.
         floor, and monolithic crashes where partitioned finishes (Ex4).
         Report as a limitation (ground contact).
   \item Outer correctors with the fluid (\file{floatRigidBody\_sweeps},
-        \file{./Allrun outer}): base case with 1 and 2 PIMPLE outer
-        correctors, both couplings, against the 3-corrector runs. Running
-        (started 2026-12-01); results to add. This is the test of the
-        abstract's ``one outer corrector is enough'' claim.
+        \file{./Allrun outer}, run 2026-12-01, all with the current build):
+        \begin{itemize}
+          \item 1 corrector: monolithic crashes at 0.34\,s; partitioned
+                finishes (heave within 2.9\% of its 3-corrector run). The
+                box's heave velocity oscillates and doubles every $\sim$6
+                steps from $\sim$0.22\,s: the fluid added-mass instability
+                of a light body (0.124\,kg, half submerged).
+                \file{beamFoamCoupled} takes the fluid force as fixed and
+                does not apply \file{acceleration\allowbreak Relaxation}, so the
+                fluid--body coupling is explicit and unrelaxed;
+                \file{FvBeamNewmark} relaxes (0.4).
+          \item 2 correctors: both finish; monolithic heave within 1.3\% of
+                its 3-corrector run (partitioned 4.4\%), 8.7 Newton
+                iterations per step instead of 12.7, run time 2610\,s
+                instead of 3658\,s.
+          \item 3 correctors: couplings agree to 3.5\% of the heave
+                amplitude.
+        \end{itemize}
+        Message: the monolithic solve removes the beam--body coupling
+        iterations, but the fluid--body coupling is still partitioned.
+        Either report 2 correctors as the minimum with fluid, or add
+        added-mass stabilisation (or force relaxation) to
+        \file{beamFoamCoupled} and retest.
+  \item Rerun the \file{floatRigidBody} comparisons with the current build:
+        the largest line tension is now 0.028\,N against 0.11\,N in the
+        October runs (heave and pitch unchanged), so the October numbers
+        above are from an older build.
   \item Cost: Newton iterations per step (\file{beamSolverIterations}
         function object), outer correctors needed, wall time split fluid /
         beam.
@@ -540,6 +565,9 @@ Repositories, branch, and the tutorial cases that reproduce each figure.
         convergence, with and without the welded terms.
   \item Wall-time measurements on the same machine for monolithic vs
         partitioned with the outer corrector count each needs.
+  \item Fluid added mass in the monolithic body row (or force relaxation
+        in \file{beamFoamCoupled}), if the paper is to claim one outer
+        corrector with a light floating body. See the application section.
   \item A literature review to support the ``gap'' claim in the
         introduction and to place the method against monolithic FSI and
         mooring coupling work.
