@@ -355,9 +355,16 @@ flexible link joined by a revolute joint (pin), planar.
   \item moorFV runs: either here briefly or with the other moorFV result
         in the welded-joint subsection: partitioned with 3 outer correctors
         crashes at 0.67\,s, with 20 it finishes; monolithic finishes with 3.
+  \item One outer corrector (run 2026-12-01): monolithic gives the same
+        free end as with 3 ($10^{-14}$\,m apart, $4.4\times10^{-3}$\,m from
+        the reference) with 4.0 Newton iterations per step instead of 16.0.
+        Partitioned with 1 finishes but is wrong without warning: the crank
+        speeds up to 11.2--13.7\,rad/s (should stay at 10) and the free end
+        is 1.6\,m from the reference.
 \end{itemize}
 \material{\file{tutorials/rigidFlexibleManipulator} (\file{README},
-  \file{plotComparison.py}, \file{plots/summary.txt})}
+  \file{plotComparison.py}, \file{plots/summary.txt};
+  \file{moorFV/\{partitioned,monolithic\}\_nOuter1})}
 
 \subsection{Robustness, pin joint: \file{rigidBodyEndWhirl}}
 
@@ -397,9 +404,19 @@ Body welded to the rod end, so the beam passes a moment too.
         amplitude per half period and needs 20 correctors to match (452\,s
         vs 170\,s). This shows why outer correctors matter before the fluid
         is added in the application section.
+  \item One outer corrector (run 2026-12-01): monolithic matches the
+        3-corrector run to $5\times10^{-12}$ of the amplitude (peak 0.9998
+        every half period) in 79\,s instead of 171\,s; partitioned with 1
+        gains energy fast (peaks 3.1 and 6.2 times theory) and crashes at
+        0.23\,s.
+  \item Say plainly why monolithic needs only one corrector here: with no
+        fluid force, correctors 2 and 3 solve the same beam + body problem
+        again. Whether one is enough with the fluid is the application
+        section's test.
 \end{itemize}
 \material{\file{tutorials/rigidBodyEndTwist} (\file{README},
-  \file{summary.txt}, \file{moorFV/comparison.txt}),
+  \file{summary.txt}, \file{moorFV/comparison.txt},
+  \file{moorFV/\{partitioned,monolithic\}\_nOuter1}),
   \file{plot\_rigidBodyEndTwist\_comparison.py}}
 
 \section{Application: moored floating bodies in waves}
@@ -417,6 +434,11 @@ couplings, and the CFD dominates the cost.
         28 runs finished; 8 of the 9 crashes are with the line on the
         floor, and monolithic crashes where partitioned finishes (Ex4).
         Report as a limitation (ground contact).
+  \item Outer correctors with the fluid (\file{floatRigidBody\_sweeps},
+        \file{./Allrun outer}): base case with 1 and 2 PIMPLE outer
+        correctors, both couplings, against the 3-corrector runs. Running
+        (started 2026-12-01); results to add. This is the test of the
+        abstract's ``one outer corrector is enough'' claim.
   \item Cost: Newton iterations per step (\file{beamSolverIterations}
         function object), outer correctors needed, wall time split fluid /
         beam.

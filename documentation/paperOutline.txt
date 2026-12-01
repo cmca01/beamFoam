@@ -251,8 +251,14 @@ Abstract (150-250 words)
   - moorFV runs: either here briefly or in 7.4 with the other moorFV
     result: partitioned with 3 outer correctors crashes at 0.67 s, with
     20 it finishes; monolithic finishes with 3.
+  - One outer corrector (run 2026-12-01): monolithic gives the same free
+    end as with 3 (1e-14 m apart, 4.4e-3 m from the reference) with 4.0
+    Newton iterations per step instead of 16.0. Partitioned with 1
+    finishes but is wrong without warning: the crank speeds up to
+    11.2-13.7 rad/s (should stay at 10) and the free end is 1.6 m from
+    the reference.
   Sources: tutorials/rigidFlexibleManipulator (README, plotComparison.py,
-  plots/summary.txt).
+  plots/summary.txt; moorFV/{partitioned,monolithic}_nOuter1).
 
 7.3 Robustness, pin joint: rigidBodyEndWhirl
 
@@ -285,8 +291,16 @@ Abstract (150-250 words)
     theory (peak 0.9998); partitioned with 3 gains 6-7% amplitude per
     half period, needs 20 correctors to match (452 s vs 170 s). This shows
     why outer correctors matter before the fluid is added in section 8.
+  - One outer corrector (run 2026-12-01): monolithic matches the
+    3-corrector run to 5e-12 of the amplitude (peak 0.9998 every half
+    period) in 79 s instead of 171 s; partitioned with 1 gains energy
+    fast (peaks 3.1 and 6.2 times theory) and crashes at 0.23 s.
+  - Say plainly why monolithic needs only one corrector here: with no
+    fluid force, correctors 2 and 3 solve the same beam + body problem
+    again. Whether one is enough with the fluid is the section 8 test.
   Sources: tutorials/rigidBodyEndTwist (README, summary.txt,
-  moorFV/comparison.txt), plot_rigidBodyEndTwist_comparison.py.
+  moorFV/comparison.txt, moorFV/{partitioned,monolithic}_nOuter1),
+  plot_rigidBodyEndTwist_comparison.py.
 
 
 8. Application: moored floating bodies in waves
@@ -303,6 +317,11 @@ Abstract (150-250 words)
     run times within 7%. 19 of 28 runs finished; 8 of the 9 crashes are
     with the line on the floor, and monolithic crashes where partitioned
     finishes (Ex4). Report as a limitation (ground contact).
+  - Outer correctors with the fluid (floatRigidBody_sweeps, ./Allrun
+    outer): base case with 1 and 2 PIMPLE outer correctors, both
+    couplings, against the 3-corrector runs. Running (started
+    2026-12-01); results to add. This is the test of the abstract's "one
+    outer corrector is enough" claim.
   - Cost: Newton iterations per step (beamSolverIterations function
     object), outer correctors needed, wall time split fluid / beam.
   - Optional: slack line (floatRigidBody_slackLine), snap loads and
