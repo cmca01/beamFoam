@@ -32,7 +32,7 @@ boundaryField
     // run this becomes fixedValue and the rigid body drives it.
     right
     {
-        type            fixedDisplacement;
+        type            fixedBeamDisplacement;
         value           uniform (0 0 0);
         displacementSeries
         {

@@ -89,7 +89,7 @@ EOF
 
     sed -i "s/steadyState .*/steadyState false;/" \
         $caseDir/constant/$name/beamProperties
-    sed -i "s/fixedDisplacement/fixedValue/" $caseDir/0.orig/$name/W
+    sed -i "s/fixedBeamDisplacement/fixedValue/" $caseDir/0.orig/$name/W
     sed -i "s@constant/timeVsMoment@constant/$name/timeVsMoment@g" \
         $caseDir/0.orig/$name/Theta
 done
