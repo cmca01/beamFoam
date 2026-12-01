@@ -207,39 +207,107 @@ Abstract (150-250 words)
   Sources: PC, OC section 1-2.
 
 
-7. Verification
----------------
+7. Verification and robustness
+------------------------------
 
-  Each test: setup, what it checks, the result, a figure or table.
-  - Translation only: body on a beam spring, against an analytic
-    spring-mass solution.
-  - Rotation: off-centre attachment and twist (rigidBodyEndTwist), pin
-    and welded joints.
-  - Order of accuracy in time (expect second order), for both
-    translation and rotation.
-  - Newton convergence: quadratic convergence of the residual norm
-    (show the exact Jacobian pays off).
-  - Monolithic vs converged partitioned on cases where both run: they
-    should agree to the iteration tolerance.
-  - Robustness: rigidBodyEndWhirl sweeps of moment and EI; the
-    partitioned limit seen numerically, matching section 5.
-  Sources: TR, tutorials/rigidBodyEnd*, rigidBodyAndBeam_loop and
-  _beamFoamCoupled, the regression check of 2026-10-20 (agreement to
+  Each test: setup, what it checks, the result, a figure or table. The
+  cases go from correctness, to a published benchmark, to robustness
+  (pin joint first, then the welded joint), and end with the welded rod
+  inside moorFV, which leads into section 8.
+
+7.1 Correctness: the rigidBodyEnd cases
+
+  beamFoam only, every case run partitioned and monolithic.
+  - Translation: hangingMass (static end force and stretch) and
+    axialOscillation (rod-plus-end-mass period, trapezoidal period
+    elongation), against analytic solutions.
+  - Rotation, pin joint: pendulum (period with finite-amplitude and
+    effective-length corrections), hangingBody (off-centre body swings
+    and settles), freeRotation, compoundPendulum.
+  - Jacobian: the monolithic Jacobian against finite differences
+    (jacobianCheck).
+  - Monolithic vs converged partitioned, step by step: they should agree
+    to the iteration tolerance.
+  - Order of accuracy in time (expect second order), for translation and
+    rotation. Not yet run in the full code; see "Gaps".
+  - Newton convergence: quadratic convergence of the residual norm (show
+    the exact Jacobian pays off). Not yet plotted; see "Gaps".
+  Sources: TR, tutorials/rigidBodyAndBeam/rigidBodyEnd (README,
+  checkRigidBodyEnd.py), the regression check of 2026-10-20 (agreement to
   ~2e-6 with identical Newton counts after the legacy removal).
+
+7.2 Benchmark: rigid-flexible manipulator
+
+  Ibrahimbegovic & Mamouri (2000), section 6.2: a driven rigid crank and a
+  flexible link joined by a revolute joint (pin), planar.
+  - beamFoam partitioned and monolithic against the rigid-link reference:
+    free end within 4.4e-3 m; the couplings agree to 1.6e-8 m.
+    Monolithic 4.0 Newton iterations per step, partitioned 16.2 (about 7
+    coupling iterations).
+  - Say what it does not test: the link barely deforms (axial strain
+    ~6e-5), so it checks the coupling kinematics more than the beam.
+  - Note the start-up: the link is given an initial spin -k/omega so it
+    follows the paper's Fig. 11 motion.
+  - moorFV runs: either here briefly or in 7.4 with the other moorFV
+    result: partitioned with 3 outer correctors crashes at 0.67 s, with
+    20 it finishes; monolithic finishes with 3.
+  Sources: tutorials/rigidFlexibleManipulator (README, plotComparison.py,
+  plots/summary.txt).
+
+7.3 Robustness, pin joint: rigidBodyEndWhirl
+
+  Body pinned off its centre of mass, spun up by an applied moment, whirls
+  the rod tip.
+  - Stiffness sweep (EI x 0.25-64, stability number
+    beta dt^2 EA/(L m_pin) 0.027-6.8): partitioned needs more coupling
+    iterations as the number rises and fails between 0.43 and 1.7, as
+    predicted in section 5; monolithic stays at 3-4 Newton iterations per
+    step and within 1.5% of linear theory.
+  - Moment sweep (terminal spin 0.25-3 omega_c): large rotations and
+    deflections; both couplings finish, tip paths agree to 1.2e-4 of the
+    tip radius, monolithic about 2.3 times faster. Mention the Sommerfeld
+    stall: it tests large motion more than the coupling.
+  Sources: tutorials/rigidBodyEndWhirl (README, summary.txt).
+
+7.4 Robustness, welded joint: rigidBodyEndTwist
+
+  Body welded to the rod end, so the beam passes a moment too.
+  - Moment sweep (static twist 0.1-6 rad): settled twist matches
+    M L/(G Ip) to 3e-7. The 6 rad case is beyond Greenhill's torque and
+    buckles with both couplings, so it does not separate them.
+  - Stiffness sweep (G x 0.25-16384, stability number
+    beta dt^2 kt/J 1.3e-4 to 8.4): partitioned fails between 0.53 and
+    2.1; monolithic takes 2 Newton iterations per step at every stiffness.
+    With the whirl sweep this gives the robustness map (Fig. 7) for
+    translation and rotation.
+  - moorFV, no fluid forces: the same rod welded to the moorFV box, free
+    torsional oscillation. Monolithic with 3 outer correctors matches
+    theory (peak 0.9998); partitioned with 3 gains 6-7% amplitude per
+    half period, needs 20 correctors to match (452 s vs 170 s). This shows
+    why outer correctors matter before the fluid is added in section 8.
+  Sources: tutorials/rigidBodyEndTwist (README, summary.txt,
+  moorFV/comparison.txt), plot_rigidBodyEndTwist_comparison.py.
 
 
 8. Application: moored floating bodies in waves
 -----------------------------------------------
 
+  Frame this as agreement and cost with a fluid, not as a robustness win:
+  in the sweeps most crashes are ground-contact Newton failures that hit
+  both couplings, and the CFD dominates the cost.
   - floatRigidBody: floating box with a mooring line in waves; motion and
     line force, monolithic vs partitioned vs MoorDyn.
-  - Slack line (floatRigidBody_slackLine): snap loads and compression,
-    where line bending and ground contact matter.
-  - Two lines (floatRigidBody_twoLine), if Phase 5 is complete.
   - Sweeps of line stiffness and wave period (floatRigidBody_sweeps):
-    where the partitioned scheme fails, and cost.
+    where both finish, heave agrees to 0.2-1.5% of its amplitude (17% at
+    T = 0.6 s); monolithic takes 2-20% more Newton iterations per step;
+    run times within 7%. 19 of 28 runs finished; 8 of the 9 crashes are
+    with the line on the floor, and monolithic crashes where partitioned
+    finishes (Ex4). Report as a limitation (ground contact).
   - Cost: Newton iterations per step (beamSolverIterations function
     object), outer correctors needed, wall time split fluid / beam.
+  - Optional: slack line (floatRigidBody_slackLine), snap loads and
+    compression; two lines (floatRigidBody_twoLine), only if Phase 5 is
+    complete (partitioned only today).
   Sources: tutorials/floatRigidBody*, plot_floatRigidBody_sweeps.py,
   plot_monolithic_vs_partitioned_*.py.
 
