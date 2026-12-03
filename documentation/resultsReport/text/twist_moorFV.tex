@@ -1,0 +1,10 @@
+The same rod, 2.6565~m long to reach the body centre ($k_t = 77.22$~N\,m/rad,
+60 segments), welded to moorFV's box (1~kg, $J = 0.05$~kg\,m$^2$, centre of
+mass at the rod end) in interFoam (24k cells, all air, fluid forces ignored,
+no gravity). The body starts spinning about the rod axis at
+$\Omega_0 = 7.86$~rad/s, so the twist is a free torsional oscillation
+$(\Omega_0/\omega)\sin\omega t$ with amplitude 0.2~rad and
+$\omega = 39.3$~rad/s. $\Delta t = 2$~ms, 0.5~s (the 8- and 20-corrector
+partitioned runs: 0.25~s), \texttt{moveMeshOuterCorrectors yes}. The twist
+is the $x$ Euler angle. Monolithic with 3 correctors is the reference in the
+difference plots.

@@ -1,0 +1,20 @@
+beamFoam only (\texttt{tutorials/rigidBodyEndWhirl}). A 2~m rod along $+x$
+(radius 0.05~m, $EI = 266.67$~N\,m$^2$, tip stiffness $3EI/L^3 = 100$~N/m,
+rod mass 0.016~kg, 40 segments) is clamped at \texttt{left}; a 1~kg body
+($J$ = 0.05, 0.01, 0.01~kg\,m$^2$) is \textbf{pinned} to \texttt{right} with
+its centre of mass 0.1~m from the tip, perpendicular to the rod. No gravity.
+A constant moment $M$ about the rod axis acts against angular damping
+$c = 0.03$~N\,m\,s, so the body spins up towards $M/c$ and whirls the rod tip
+round the $x$ axis; the critical speed is $\omega_c = \sqrt{(3EI/L^3)/m} =
+10$~rad/s. Base: $M = 0.225$~N\,m (terminal spin $0.75\,\omega_c$).
+$\Delta t = 1$~ms, 15~s, trapezoidal Newmark. Through the pin the beam passes
+the body only a force, so the torque on the body is the arm times that force.
+
+Sweeps: \texttt{moment}, $M$ = 0.075--0.9~N\,m (terminal spin
+$M/(c\,\omega_c)$ = 0.25--3); \texttt{stiffness}, $EI$ relative to base =
+0.25--64 ($E$ and $G$ scaled together), which also raises the partitioned
+stability number $\beta\,\Delta t^2 EA/(L\,m_\text{pin})$ from 0.027 to 6.8.
+The base case is plotted in full (the \texttt{animation} runs); for each
+sweep value the displacement, angular velocity and beam force and the cost
+are shown. \texttt{rigidBodyEndWhirlBlock} is an identical re-run and is not
+repeated here.

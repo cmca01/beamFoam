@@ -1,0 +1,22 @@
+Current build (1--3 December 2026). \texttt{outer}: 1, 2
+and 3 fixed PIMPLE outer correctors. \texttt{residual}: up to 100 correctors
+stopped by residualControl (see §1): \texttt{nOuter100} with an absolute U
+tolerance ($10^{-5}$, raised to $10^{-4}$ at about 5~s while running) and
+\texttt{relTol0.1}. With one corrector, monolithic crashes at 0.34~s: the
+added-mass instability of a light body coupled explicitly to the fluid
+(\texttt{beamFoamCoupled} holds the fluid force fixed and does not relax it;
+\texttt{FvBeamNewmark} relaxes the acceleration by 0.4). The monolithic
+3-corrector run is the reference in the difference plots.
+
+\paragraph{Results in brief.} Largest heave difference from the monolithic
+3-corrector run for $t \ge 5$~s, relative to its heave amplitude:
+monolithic 2 correctors $1.3\times10^{-2}$; partitioned 3 correctors
+$3.5\times10^{-2}$; relTol 0.1 monolithic $1.4\times10^{-4}$ and partitioned
+$3.5\times10^{-2}$; absolute tolerance monolithic $1.3\times10^{-2}$ and
+partitioned $1.7\times10^{-2}$. With relTol 0.1 every step stopped after
+exactly 3 correctors (U always falls more than tenfold in the first
+corrector), so it reproduces the 3-corrector runs at 5\% more run time
+(the momentum predictor). With the absolute tolerance the runs averaged
+13--14 correctors per step (up to 100), 3--4 times the Newton iterations
+and 4.6--4.8 times the run time of 3 correctors, and the two couplings
+moved closer (heave difference 2.3\% against 3.5\%).

@@ -1,0 +1,8 @@
+Fast beamFoam-only tests (no fluid) of a rigid body attached to the end of a
+beam (\texttt{tutorials/rigidBodyAndBeam/rigidBodyEnd}). All use a rod along
+$+x$, 2~m long, fixed at \texttt{left}, with a 10~kg body pinned to
+\texttt{right}; gravity acts on the body and the rod unless stated. Each case
+is run partitioned (the case folder) and monolithic (\texttt{monolithic/<case>});
+the partitioned coupling iterates to $10^{-10}$, so the two should agree
+closely, and \texttt{checkRigidBodyEnd.py} checks both against analytic
+results. The difference plots use the partitioned run as the reference.

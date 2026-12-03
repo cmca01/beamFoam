@@ -1,0 +1,16 @@
+The rigid-flexible manipulator of Ibrahimbegovic \& Mamouri (2000, CMAME 188,
+§6.2): a rigid crank (the body, $J_z = 8.17$~kg\,m$^2$, started at
+10~rad/s) turns about a hinge and drives a flexible link 0.8~m long through a
+pin joint; the link's free end traces the paper's Fig.~11. There is no
+gravity and no fluid load (moorFV's body runs in \texttt{test} mode; the fluid
+region is a placeholder block that turns rigidly with the crank).
+$\Delta t = 0.01$~s, 2~s. The body is pinned at the hinge, so it only rotates
+about $z$: its translation is zero and is not plotted.
+
+Runs: beamFoam partitioned and monolithic (\texttt{rigidBodyEnd}); moorFV
+partitioned (\texttt{FvBeamNewmark}, relaxation 0.4) with 1, 3 and 20 PIMPLE
+outer correctors and with residualControl; moorFV monolithic
+(\texttt{beamFoamCoupled}) with 1 and 3 correctors and with residualControl.
+beamFoam monolithic is the reference in the difference plots. The crank's
+angular velocity ($\omega_z$) is the most telling quantity: an unconverged
+partitioned coupling feeds energy into the crank.

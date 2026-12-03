@@ -1,0 +1,239 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\captionsetup{font=small,labelfont=bf}
+\setcounter{tocdepth}{3}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+
+\title{Monolithic and partitioned beam--rigid-body coupling:\\
+results of the test cases}
+\author{Generated from \texttt{beamFoam/tutorials} by
+\texttt{documentation/resultsReport/makeFigures.py}}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\clearpage
+
+%======================================================================
+\section{About this report}
+
+This report collects the results of every test case comparing the
+\textbf{monolithic} coupling of a geometrically exact beam and a rigid body
+(the beam and the body solved together in one Newton system) with the
+\textbf{partitioned} coupling (beam and body solved separately and iterated).
+The sections follow the order planned for the paper:
+\begin{enumerate}
+  \item \texttt{rigidBodyEnd} verification cases (beamFoam only): is the
+        monolithic solver correct?
+  \item The rigid-flexible manipulator (Ibrahimbegovic \& Mamouri 2000): a
+        published benchmark, in beamFoam and in moorFV.
+  \item \texttt{rigidBodyEndWhirl}: a body \emph{pinned} to a rod and spun up;
+        robustness sweeps.
+  \item \texttt{rigidBodyEndTwist}: a body \emph{welded} to a rod and
+        twisted; robustness sweeps in beamFoam and the same physics in moorFV.
+  \item \texttt{floatRigidBody}: a floating box in waves moored by a beam line
+        (moorFV with interFoam), with sweeps of line stiffness, wave period
+        and the PIMPLE settings.
+\end{enumerate}
+Nothing was run to make this report: it reads the existing run folders.
+Each run is labelled by its folder; a run that crashed or was stopped early
+is marked in the legend (\emph{crashed at \ldots}, \emph{stopped at \ldots})
+and its lines simply end there.
+
+\paragraph{Colours.} Monolithic runs are drawn in \textbf{blues}, partitioned
+runs in \textbf{oranges/reds}; different variants of the same coupling use
+different shades and dash patterns. In sweep-history plots the colour
+instead identifies the sweep value (viridis colour map).
+
+%----------------------------------------------------------------------
+\subsection{The two couplings}
+
+\begin{description}
+  \item[beamFoam, partitioned] (\texttt{rigidBodyCoupling partitioned}): in
+    each time step the body is advanced with the current beam end force (and,
+    for a welded joint, end moment); the beam is then solved with the body's
+    position (and rotation) as its end condition; this repeats up to
+    \texttt{nCouplingIterations} = 50 times until the change in the body's
+    displacement is below \texttt{couplingTolerance} = $10^{-10}$. Each pass
+    is one beam Newton solve. When the passes converge the result is the same
+    as monolithic; when they do not, the step is accepted unconverged.
+  \item[beamFoam, monolithic] (\texttt{rigidBodyCoupling monolithic}): the
+    body's six degrees of freedom are added to the beam's block system, so
+    one Newton solve per time step gives both. The body rows are written as
+    residuals in force units (Newmark-$\beta$ in the body's displacement and
+    rotation).
+  \item[moorFV, partitioned] (\texttt{FvBeamNewmark}): moorFV's six-DoF body
+    solver; the beam is solved once per PIMPLE outer corrector with the body
+    state of the previous corrector, and the body acceleration is relaxed
+    with \texttt{accelerationRelaxation} 0.4. Body--beam coupling iterations
+    are therefore the PIMPLE outer correctors.
+  \item[moorFV, monolithic] (\texttt{beamFoamCoupled}): each PIMPLE outer
+    corrector calls beamFoam's monolithic solve with the fluid force (and
+    weight) held fixed, and accepts its body state without relaxation.
+\end{description}
+
+%----------------------------------------------------------------------
+\subsection{Quantities plotted}
+
+\paragraph{Body state.} All vectors are in global axes.
+\begin{description}
+  \item[displacement] of the body's centre of mass from its initial
+    position [m]. beamFoam: columns \texttt{dispX..Z} of
+    \texttt{postProcessing/rigidBodyEnd/0/rigidBodyEnd.dat}. moorFV:
+    centre of mass in \texttt{sixDoF\_History/0/sixDoFRigidBodyStateFvBeam.dat}
+    minus its first value. In floatRigidBody, $x$ is \emph{surge} and $z$
+    \emph{heave}.
+  \item[velocity] of the centre of mass [m/s] (\texttt{velX..Z};
+    moorFV \texttt{velocity}).
+  \item[acceleration] of the centre of mass [m/s$^2$]. beamFoam writes the
+    Newmark acceleration (\texttt{accX..Z}). moorFV does not write the
+    acceleration, so it is the \textbf{finite difference} (second-order,
+    \texttt{numpy.gradient}) of the written velocity; for floatRigidBody,
+    which writes every 0.01~s, it is therefore an average over 0.01~s.
+  \item[rotation] beamFoam: the rotation vector $\log Q$ (axis times angle)
+    [rad], unwrapped component by component so it does not jump by $2\pi$.
+    moorFV: XYZ Euler angles of the orientation [rad], unwrapped. For a
+    rotation about one global axis the two agree; in floatRigidBody the $y$
+    component is the \emph{pitch}.
+  \item[angular velocity] $\omega$ [rad/s], global axes.
+  \item[beam force on body] the force the beam exerts on the body [N].
+    beamFoam: \texttt{beamForceX..Z}. moorFV: \texttt{forcebeam(one).dat},
+    the restraint force applied to the body (the last value written in each
+    time step).
+  \item[torque on body about CoM] (beamFoam only) $\mathbf r\times\mathbf
+    F_\text{beam} + \mathbf M_\text{beam}$ [N\,m], where $\mathbf r$ runs from
+    the centre of mass to the attachment point; $\mathbf M_\text{beam}$ is
+    non-zero only for a welded joint.
+\end{description}
+
+\paragraph{Beam end loads.}
+\begin{description}
+  \item[end force $Q$ and end moment $M$] of the beam at a patch (\texttt{left}
+    or \texttt{right}), from the \texttt{beamForcesMoments\_<patch>} function
+    object, global components [N], [N\,m]. These are the beam's internal
+    force and moment at that end face, so at the body attachment $Q$ is
+    (minus) the beam force on the body. In the manipulator the joint is at
+    \texttt{left}; in the twist and floatRigidBody cases the body is at
+    \texttt{right}, and in floatRigidBody \texttt{left} is the anchor on the
+    tank floor.
+  \item[axial and shear force] (moorFV): the component of the end force
+    along the line's tangent (positive in tension) and the magnitude of the
+    rest, at the anchor and at the attachment (\texttt{axialForcebeam(one)}).
+    $|Q|$ is not the tension: it includes the shear.
+\end{description}
+
+\paragraph{Differences.} For a group of runs with a reference run (named in
+the figure), the difference plots show $|\mathbf u(t) - \mathbf u_\text{ref}(t)|$
+(Euclidean norm of the vector difference) for displacement, velocity,
+rotation, angular velocity and beam force, with the reference interpolated
+linearly to each run's output times; logarithmic axis. A floor near
+$10^{-14}$ means the runs agree to round-off.
+
+\paragraph{Cost.}
+\begin{description}
+  \item[beam Newton iterations per time step] the number of Newton
+    iterations of the beam (or beam+body) system in the step, summed over
+    \emph{every} beam solve in the step: all partitioned coupling passes in
+    beamFoam, all PIMPLE outer correctors in moorFV. Read from
+    \texttt{postProcessing/0/beamSolverIterations.dat} where it exists, and
+    otherwise counted from the solver log (the converged/failed line of each
+    Newton solve).
+  \item[cumulative beam Newton iterations] the running total of the above.
+  \item[outer correctors / coupling passes per step] moorFV: PIMPLE outer
+    correctors in the step (fixed by \texttt{nOuterCorrectors}, or variable
+    with \texttt{residualControl}). beamFoam: 1 for monolithic; the number of
+    partitioned coupling passes (beam solves) for partitioned.
+  \item[execution time] OpenFOAM's \texttt{ExecutionTime}, the CPU time of
+    the process [s], read from the log after each time step;
+    \emph{cumulative} is the value itself, \emph{per time step} its increment,
+    shown as a running mean (window 1/40 of the run, at least 5 steps)
+    because single increments are quantised by the log's precision. The
+    first step (set-up) is left out. \textbf{Caution:} several runs usually
+    ran at once on the same machine and wrote to the same disk, so execution
+    times are only roughly comparable, and better within a pair run together
+    than across groups.
+  \item[time step size] the increment between successive time steps [ms];
+    fixed in all cases except floatRigidBody, which adjusts it to keep the
+    Courant number below 0.5 (and $\Delta t \le 2$~ms).
+\end{description}
+
+\paragraph{Sweep summaries.} For each sweep a plot of total Newton
+iterations, mean and maximum Newton iterations per step, total execution
+time, execution time per step and time reached, against the sweep value,
+for both couplings. \textbf{Filled markers}: the run finished; \textbf{open
+markers}: it crashed (or was stopped), so its totals cover only the time it
+reached. A second plot shows the cumulative execution time and Newton
+iterations of every case against simulated time.
+
+\paragraph{Run summary tables.} \emph{status}: finished, crashed, running or
+stopped; $t$: last time step reached; \emph{steps}: time steps;
+\emph{outer/step}: mean PIMPLE outer correctors (beamFoam: 1);
+\emph{Newton/step}, \emph{max}, \emph{Newton total}: beam Newton iterations
+per step (mean, maximum) and in total; \emph{exec}: final cumulative
+execution time.
+
+\paragraph{PIMPLE residualControl.} Some moorFV runs replace a fixed number
+of outer correctors by up to 100, stopped by \texttt{residualControl} in
+\texttt{system/fvSolution}: PIMPLE stops (after one further, final
+corrector) once the initial residual of the corrector's U solve is below the
+absolute \texttt{tolerance}, or below \texttt{relTol} times the first U
+residual of the time step. The momentum predictor is switched on in these
+runs so that U is solved, and checked, in every corrector. OpenFOAM tests
+the \emph{largest component} of U, and tests p\_rgh on the last pressure
+solve of the corrector, which is already converged to the solver tolerance,
+so in practice U decides. Settings:
+\begin{itemize}
+  \item Twist and manipulator (\texttt{*\_residualControl}): U and p\_rgh
+    tolerance $10^{-5}$, relTol 0.
+  \item floatRigidBody \texttt{residual/nOuter100}: tolerance $10^{-5}$,
+    relTol 0 until $t \approx 5.27$~s (partitioned) and 5.04~s (monolithic),
+    then U tolerance $10^{-4}$ (changed while running), because the
+    cross-tank velocity Uy stalled at $10^{-4}$--$10^{-3}$ once the waves
+    arrived and many steps ran all 100 correctors.
+  \item floatRigidBody \texttt{residual/relTol0.1}: tolerance $10^{-5}$ or
+    relTol 0.1.
+\end{itemize}
+A converged fluid residual does \emph{not} mean the body--beam coupling has
+converged: in the Twist and manipulator cases there is no fluid load and
+the partitioned coupling stops on U while its coupling is unconverged.
+
+\clearpage
+%======================================================================
+\section{rigidBodyEnd verification cases}
+\input{text/rbe_intro}
+\input{generated/rigidBodyEnd}
+
+\clearpage
+%======================================================================
+\section{Rigid-flexible manipulator}
+\input{text/manipulator}
+\input{generated/manipulator}
+
+\clearpage
+%======================================================================
+\section{rigidBodyEndWhirl: pinned body}
+\input{text/whirl}
+\input{generated/whirl}
+
+\clearpage
+%======================================================================
+\section{rigidBodyEndTwist: welded body}
+\input{text/twist}
+\input{generated/twist}
+
+\clearpage
+%======================================================================
+\section{floatRigidBody: floating box moored by a beam}
+\input{text/float}
+\input{generated/float}
+
+\end{document}

@@ -1,0 +1,21 @@
+A rod and a rigid body \textbf{welded} to its end, so the body twists the rod
+and the beam's end moment acts on the body:
+$J\alpha + \omega\times J\omega + c\,\omega = M_\text{ext} + r\times
+F_\text{beam} + M_\text{beam}$.
+
+\paragraph{beamFoam (\texttt{tutorials/rigidBodyEndTwist}).} A 2~m rod along
+$+x$ (radius 0.05~m, $G = 2.0895\times10^7$~Pa, 40 segments) is clamped at
+\texttt{left}; a 1~kg body with $J = 0.05$~kg\,m$^2$ is welded to
+\texttt{right} with its centre of mass at the tip. No gravity. A step moment
+$M$ about the rod axis acts against angular damping $c = 1$~N\,m\,s; the
+oscillation decays at $c/(2J) = 10$~s$^{-1}$ and settles on the static twist
+$ML/(GI_p)$. Base: torsional stiffness $k_t = GI_p/L = 102.57$~N\,m/rad,
+mode $\sqrt{k_t/J} = 45.3$~rad/s, $M = 102.57$~N\,m (static twist 1~rad).
+$\Delta t = 1$~ms, 1.5~s. The twist is the $x$ component of the rotation
+vector.
+
+Sweeps: \texttt{moment}, labelled by the static twist $ML/(GI_p)$ = 0.1--6~rad
+(above about 4.1~rad, Greenhill's torque, the rod does not stay straight);
+\texttt{stiffness}, $G$ relative to base = 0.25--16384, which raises the
+partitioned stability number $\beta\,\Delta t^2 k_t/J$ from
+$1.3\times10^{-4}$ to 8.4.

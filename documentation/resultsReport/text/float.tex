@@ -1,0 +1,10 @@
+moorFV with interFoam (\texttt{tutorials/floatRigidBody\_sweeps}). A
+$0.1\times0.05\times0.05$~m box (0.124~kg) floats half submerged in a 1~m tank
+of water 0.15~m deep; it is free to surge ($x$), heave ($z$) and pitch
+(rotation about $y$). One line, modelled by beamFoam, runs from the tank floor
+at $(0.25, -0.15)$ to the box at $(0.45, -0.025)$: length 0.236~m, radius
+1~mm, $E = 5\times10^6$~Pa ($EA/L = 66.6$~N/m), no pretension. StokesII waves
+0.02~m high with a 1~s period are ramped up over 2~s; each run lasts 10~s with
+the time step set by Courant number ($\le 0.5$, $\Delta t \le 2$~ms), so the
+time step varies. Base: 3 PIMPLE outer correctors. The box's velocity and
+orientation are written every 0.01~s; the line forces every time step.
