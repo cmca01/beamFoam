@@ -89,6 +89,12 @@ and only because J_ρ is large. With the link's own mass inertia alone
     acceleration relaxation 0.4, as in the other moorFV cases
   - `partitioned_nOuter20`: the same with 20 outer correctors
   - `monolithic`: `beamFoamCoupled`
+  - `partitioned_residualControl`, `monolithic_residualControl`: up to 100
+    outer correctors, stopped once the initial U residual of a corrector is
+    below 1e-5 (`residualControl` on U and p_rgh, `relTol 0`, momentum
+    predictor on so that U is solved in every corrector). OpenFOAM checks
+    p_rgh on the last pressure solve of the corrector, which is already
+    converged, so U decides. `CASES="..." moorFV/Allrun` runs a subset.
 
 ## Results
 
@@ -101,6 +107,11 @@ Runs of 12 Nov 2026, 2 s at Δt = 0.01 s (`plots/summary.txt`):
 | moorFV, partitioned, 3 outer correctors | crashed at 0.67 s | 1.6 m | 1.6 m | 10.4–215 | 11.4 |
 | moorFV, partitioned, 20 outer correctors | finished | 1.2e-3 m | 4.5e-3 m | 9.9953–10.0053 | 57.5 |
 | moorFV, monolithic | finished | 4.4e-3 m | 1e-14 m | 9.9947–9.9999 | 16.0 (3 outer correctors) |
+| moorFV, partitioned, residualControl | finished | 0.64 m | 0.64 m | 9.9991–10.84 | 34.2 (11.1 outer correctors) |
+| moorFV, monolithic, residualControl | finished | 4.4e-3 m | 1e-14 m | 9.9947–9.9999 | 41.6 (7.3 outer correctors) |
+
+The residualControl rows are from 2 Dec 2026, run separately (partitioned
+105 s, monolithic 104 s).
 
 **Monolithic.**
 - beamFoam and moorFV give the same answer to round-off (1e-14 m).
@@ -134,6 +145,15 @@ Runs of 12 Nov 2026, 2 s at Δt = 0.01 s (`plots/summary.txt`):
 - It needs 14 times the Newton iterations of beamFoam monolithic.
 - Its smaller distance from the reference is a coincidence: its crank happens
   to stay closer to 10 rad/s.
+
+**residualControl.**
+- Monolithic: identical to 3 correctors (1e-14 m) but with 7.3 correctors per
+  step (max 12) instead of 3, so 2.6 times the Newton iterations for nothing.
+- Partitioned: the U residual is converged after 11 correctors per step (max
+  18), but the body-beam coupling is not. The crank speeds up to 10.84 rad/s
+  and the free end ends 0.64 m from the reference. There is no fluid load
+  here, so the U residual says nothing about the coupling; 20 fixed correctors
+  do better.
 
 Run times are not comparable: all five runs ran at once on one machine,
 writing every 0.02 s to the same disk.

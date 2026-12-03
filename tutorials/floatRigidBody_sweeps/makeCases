@@ -13,6 +13,14 @@ monolithic (beamFoamCoupled) coupling:
                (wave period as in base)
     period     the wave period (line as in base)
     outer      the number of PIMPLE outer correctors (base has 3)
+    residual   up to 100 PIMPLE outer correctors, stopped by residualControl
+               on U and p_rgh (with the momentum predictor on, so U is
+               solved, and its residual checked, in every corrector)
+    timestep   time step (maxCo with maxDeltaT) and PIMPLE outer correctors
+               with coupling relaxation 0.4 (partitioned
+               accelerationRelaxation, monolithic fluidRelaxation), plus
+               unrelaxed references with 3 correctors. Not made by default:
+               run ./runTimestep (needs moorFV's fluidRelaxation)
 
 Base: E = 5e6 Pa, line radius 1 mm and length 0.236 m, so EA/L = 66.6 N/m;
 wave period 1 s.
@@ -23,7 +31,8 @@ couplings) write compressed fields every 0.05 s for ParaView.
 
 Cases are written to <sweep>/<label>/<coupling> and animation/<coupling>.
 
-Usage: ./makeCases [sweep ...]   (default: all sweeps and animation)
+Usage: ./makeCases [sweep ...]   (default: all sweeps but timestep, and
+                                  animation)
 """
 
 import os
@@ -49,12 +58,69 @@ PERIODS = [0.5, 0.6, 0.8, 1.0, 1.25, 1.5]
 # step suffice?
 OUTER_CORRECTORS = [1, 2, 3]
 
+# residual sweep: PIMPLE stops once the initial residual of the corrector's
+# U solve is below RESIDUAL_TOL, or below RESIDUAL_REL_TOL times the first U
+# solve of the time step. OpenFOAM checks the largest component of U, and
+# tests p_rgh on the last pressure solve of the corrector (converged to the
+# p_rgh solver tolerance), so in practice U decides.
+#
+# An absolute tolerance alone (1e-5, relTol 0: residual/nOuter100, 2 Dec 2026)
+# stalls once the waves arrive: Ux and Uz fall below 1e-6 in 3 correctors,
+# but Uy, across the tank, where the flow is nearly zero, levels off at
+# 3e-5 to 1e-3 (from about 1e-2 in the first corrector), so many steps hit
+# 100 correctors. Hence the relative tolerance.
+MAX_OUTER = 100
+RESIDUAL_TOL = 1e-5
+RESIDUAL_REL_TOL = 0.1
+RESIDUAL_CONTROL = f"""
+    residualControl
+    {{
+        U     {{ tolerance {RESIDUAL_TOL:g}; relTol {RESIDUAL_REL_TOL:g}; }}
+        p_rgh {{ tolerance {RESIDUAL_TOL:g}; relTol {RESIDUAL_REL_TOL:g}; }}
+    }}
+"""
+
+# timestep sweep: (maxCo, maxDeltaT). Base steps at maxDeltaT nearly all
+# the time (Co <= 0.51), so both are cut together
+TIME_STEPS = [(0.5, 0.002), (0.25, 0.001), (0.1, 0.0004)]
+TIMESTEP_OUTER = [1, 2, 3]
+# Coupling relaxation of both couplings, as base's accelerationRelaxation
+RELAXATION = 0.4
+
+
+def timestep_sweep():
+    cases = {}
+    for n in TIMESTEP_OUTER:
+        for co, dt in TIME_STEPS:
+            cases[f"n{n}_Co{co:g}"] = {
+                "nOuter": n, "maxCo": co, "maxDeltaT": dt,
+                "relaxation": RELAXATION,
+            }
+    # Unrelaxed references; the monolithic one at the smallest step is the
+    # reference summarise.py compares against
+    for co, dt in TIME_STEPS:
+        cases[f"n3_Co{co:g}_r1"] = {
+            "nOuter": 3, "maxCo": co, "maxDeltaT": dt, "relaxation": 1,
+        }
+    for settings in cases.values():
+        settings["writeInterval"] = 10
+        settings["gzipLog"] = True
+    return cases
+
+
 SWEEPS = {
     "stiffness": {f"Ex{f:g}": {"E": f*BASE_E} for f in STIFFNESS_FACTORS},
     "period": {f"T{t:g}": {"period": t} for t in PERIODS},
     "outer": {f"nOuter{n}": {"nOuter": n} for n in OUTER_CORRECTORS},
+    "residual": {
+        f"relTol{RESIDUAL_REL_TOL:g}": {"nOuter": MAX_OUTER, "residualControl": True}
+    },
     "animation": {"": {"animation": True}},
+    "timestep": timestep_sweep(),
 }
+
+# Swept by ./makeCases without arguments
+DEFAULT_SWEEPS = [s for s in SWEEPS if s != "timestep"]
 
 SOLVERS = {"partitioned": "FvBeamNewmark", "monolithic": "beamFoamCoupled"}
 
@@ -86,7 +152,38 @@ def make_case(sweep, label, coupling):
     if settings.get("animation"):
         substitute(control, r"^writeCompression\s+\w+;", "writeCompression on;")
     else:
-        substitute(control, r"^writeInterval\s+\S+;", "writeInterval   5;")
+        interval = settings.get("writeInterval", 5)
+        substitute(control, r"^writeInterval\s+\S+;", f"writeInterval   {interval:g};")
+
+    if "maxCo" in settings:
+        dt = settings["maxDeltaT"]
+        substitute(control, r"^maxCo\s+\S+;", f"maxCo           {settings['maxCo']:g};")
+        substitute(control, r"^maxDeltaT\s+\S+;", f"maxDeltaT       {dt:g};")
+        # The first step must not exceed maxDeltaT either
+        substitute(control, r"^deltaT\s+\S+;", f"deltaT          {min(0.001, dt):g};")
+
+    if "relaxation" in settings:
+        r = settings["relaxation"]
+        dynamicMeshDict = os.path.join(case, "constant", "dynamicMeshDict")
+        if coupling == "partitioned":
+            substitute(
+                dynamicMeshDict, r"^(\s*accelerationRelaxation\s+)\S+;",
+                rf"\g<1>{r:g};",
+            )
+        else:
+            substitute(
+                dynamicMeshDict, r"^(\s*)(type\s+beamFoamCoupled;)",
+                rf"\g<1>\g<2>\n\g<1>fluidRelaxation {r:g};",
+            )
+
+    if settings.get("gzipLog"):
+        # Long runs: write the solver log compressed as it runs (summarise.py
+        # reads it, finished or not)
+        substitute(
+            os.path.join(case, "Allrun"),
+            r"^runApplication \$\(getApplication\)$",
+            "$(getApplication) 2>&1 | gzip -c > log.interFoam.gz",
+        )
 
     if "E" in settings:
         E = settings["E"]
@@ -105,11 +202,19 @@ def make_case(sweep, label, coupling):
             r"^(\s*nOuterCorrectors\s+)\S+;", rf"\g<1>{settings['nOuter']};",
         )
 
+    if settings.get("residualControl"):
+        fvSolution = os.path.join(case, "system", "fvSolution")
+        substitute(fvSolution, r"^(\s*momentumPredictor\s+)\S+;", r"\g<1>yes;")
+        substitute(
+            fvSolution, r"^(\s*checkMeshCourantNo\s+\S+;\n)",
+            lambda m: m.group(1) + RESIDUAL_CONTROL,
+        )
+
     open(os.path.join(case, "case.foam"), "w").close()
     return case
 
 
-sweeps = sys.argv[1:] or list(SWEEPS)
+sweeps = sys.argv[1:] or DEFAULT_SWEEPS
 for sweep in sweeps:
     if sweep not in SWEEPS:
         sys.exit(f"Unknown sweep {sweep}; choose from {', '.join(SWEEPS)}")

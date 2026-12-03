@@ -10,6 +10,9 @@ Runs (cases that have not been run are skipped):
     moorFV/partitioned               FvBeamNewmark, 3 PIMPLE outer correctors
     moorFV/partitioned_nOuter20      FvBeamNewmark, 20 outer correctors
     moorFV/monolithic                beamFoamCoupled
+    moorFV/partitioned_residualControl  FvBeamNewmark, up to 100 outer
+                                     correctors, stopped by residualControl
+    moorFV/monolithic_residualControl   beamFoamCoupled, likewise
 
 Reference: the link is nearly rigid (axial strain ~6e-5), so its motion is
 that of a rigid link pinned to a joint that moves on a circle of radius R at
@@ -84,11 +87,19 @@ CASES = [
      "moorFV", "partitioned", (0, (1, 1.5))),
     ("moorFV/monolithic", "moorFV, monolithic", "moorFV", "monolithic",
      (0, (5, 3))),
+    ("moorFV/partitioned_residualControl",
+     "moorFV, partitioned (residualControl)", "moorFV", "partitioned",
+     (0, (3, 1, 1, 1))),
+    ("moorFV/monolithic_residualControl",
+     "moorFV, monolithic (residualControl)", "moorFV", "monolithic",
+     (0, (3, 1, 1, 1))),
 ]
 
 COLOURS = {"monolithic": "#2a78d6", "partitioned": "#eb6834"}
 # Same coupling, second shade, so the two moorFV partitioned runs differ
-SHADES = {"moorFV/partitioned_nOuter20": "#a8431a"}
+SHADES = {"moorFV/partitioned_nOuter20": "#a8431a",
+          "moorFV/partitioned_residualControl": "#f2a27e",
+          "moorFV/monolithic_residualControl": "#174a85"}
 REFERENCE_COLOUR = "0.15"
 NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][-+]?\d+)?|nan|inf"
 
@@ -177,6 +188,7 @@ def read_case(directory, code):
     if os.path.isfile(iters_path):
         it = read_table(iters_path)
         case["iter_t"], case["nBeamSolves"], case["nNewton"] = it[:, 0], it[:, 2], it[:, 3]
+        case["nPimple"] = it[:, 1]
 
     # Link direction from the free end and the joint; the joint lies on the
     # crank circle at the crank angle (wrapping of the angle does not matter)
@@ -364,14 +376,16 @@ def plot_iterations(cases):
 
 def summary(cases, ref, baseline):
     head = (f"{'Case':44s} {'status':>9s} {'t end':>6s} {'max|tip-ref|':>13s} "
-            f"{'max|tip-mono|':>14s} {'omega range':>17s} {'Newton':>7s} "
-            f"{'per step':>9s} {'run time':>9s}")
+            f"{'max|tip-mono|':>14s} {'omega range':>17s} {'outer/step':>10s} "
+            f"{'Newton':>7s} {'per step':>9s} {'run time':>9s}")
     lines = [
         "Rigid-flexible manipulator (Ibrahimbegovic & Mamouri 2000, s. 6.2)",
         f"Rigid-link reference: k = {K:.5g} 1/s^2, initial link spin "
         f"{-K/OMEGA:.5g} rad/s",
         "max|tip-mono|: largest distance of the free end from beamFoam "
         "monolithic",
+        "outer/step: PIMPLE outer correctors per time step (residualControl "
+        "runs: up to 100, stopped at U residual < 1e-5)",
         "", head, "-"*len(head),
     ]
     for (d, label, code, coupling, ls), c in cases:
@@ -386,11 +400,12 @@ def summary(cases, ref, baseline):
             err_mono = math.nan
         newton = c["nNewton"].sum() if "nNewton" in c else math.nan
         per_step = c["nNewton"].mean() if "nNewton" in c else math.nan
+        outer = c["nPimple"].mean() if "nPimple" in c else math.nan
         lines.append(
             f"{label:44s} {c['log']['status']:>9s} {c['t'][-1]:6.3g} "
             f"{err_ref:13.3e} {err_mono:14.3e} "
             f"{c['omega'].min():8.4f}-{c['omega'].max():<8.4f} "
-            f"{newton:7.0f} {per_step:9.2f} {c['log']['runtime']:8.1f}s")
+            f"{outer:10.2f} {newton:7.0f} {per_step:9.2f} {c['log']['runtime']:8.1f}s")
     text = "\n".join(lines) + "\n"
     print(text)
     os.makedirs(PLOT_DIR, exist_ok=True)

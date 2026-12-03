@@ -3,8 +3,12 @@
 # partitioned (FvBeamNewmark) and monolithic (beamFoamCoupled) coupling side
 # by side, each in serial. Partitioned is run twice: with the 3 PIMPLE outer
 # correctors of base/system/fvSolution, and with 20 (partitioned_nOuter20),
-# enough to converge the body-beam coupling within each time step.
-# Usage: ./Allrun [endTime]      (default: endTime in base/system/controlDict)
+# enough to converge the body-beam coupling within each time step. Each
+# coupling is also run (*_residualControl) with up to 100 outer correctors,
+# stopped once the U residual falls below 1e-5 (residualControl; the momentum
+# predictor is switched on so that U is solved in every corrector).
+# Usage: [CASES="..."] ./Allrun [endTime]
+#        (default: all cases, endTime in base/system/controlDict)
 cd "${0%/*}" || exit 1
 . $WM_PROJECT_DIR/bin/tools/RunFunctions
 
@@ -24,13 +28,13 @@ then
     (cd mesh/beam && runApplication createBeamMesh) || exit 1
 fi
 
-CASES="partitioned partitioned_nOuter20 monolithic"
+CASES=${CASES:-"partitioned partitioned_nOuter20 monolithic partitioned_residualControl monolithic_residualControl"}
 
 for coupling in $CASES
 do
     case $coupling in
         partitioned*) solver=FvBeamNewmark;   relax=0.4 ;;
-        monolithic)  solver=beamFoamCoupled; relax=1 ;;
+        monolithic*) solver=beamFoamCoupled; relax=1 ;;
     esac
 
     rm -rf $coupling
@@ -44,6 +48,17 @@ do
         *_nOuter*)
             sed -i "s/^\(\s*nOuterCorrectors\s*\).*;/\1${coupling##*_nOuter};/" \
                 $coupling/system/fvSolution ;;
+        *_residualControl)
+            (
+                cd $coupling || exit 1
+                foamDictionary system/fvSolution -entry PIMPLE/nOuterCorrectors \
+                    -set 100 > /dev/null 2>&1
+                foamDictionary system/fvSolution -entry PIMPLE/momentumPredictor \
+                    -set yes > /dev/null 2>&1
+                foamDictionary system/fvSolution -entry PIMPLE/residualControl \
+                    -set "{ U { tolerance 1e-5; relTol 0; } p_rgh { tolerance 1e-5; relTol 0; } }" \
+                    > /dev/null 2>&1
+            ) || exit 1 ;;
     esac
     if [ -n "$1" ]
     then

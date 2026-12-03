@@ -8,10 +8,11 @@ torsional oscillation:
 
     theta(t) = (Omega0/omega) sin(omega t),  omega^2 = (G Ip/L)/(J + rho Ip L/3)
 
-For each coupling: whether the run finished, the time reached, the run time,
-the beam Newton iterations per time step, the largest difference from theory
-and the amplitude, relative to the theoretical amplitude; then the largest
-difference between the two couplings.
+For each run: whether it finished, the time reached, the run time, the PIMPLE
+outer correctors and beam Newton iterations per time step, the largest
+difference from theory and the amplitude, relative to the theoretical
+amplitude; then the largest partitioned - monolithic difference for each pair
+of runs (fixed correctors, residualControl).
 
 Uses only the Python standard library. Writes comparison.txt as well.
 """
@@ -22,6 +23,7 @@ import re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COUPLINGS = ["partitioned", "monolithic"]
+VARIANTS = ["", "_residualControl"]
 
 NUMBER = r"[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[Ee][-+]?\d+)?|nan|inf"
 VECTOR = rf"\(\s*({NUMBER})\s+({NUMBER})\s+({NUMBER})\s*\)"
@@ -56,7 +58,7 @@ def theory():
 
 def read_log(case):
     info = {"status": "not run", "time": 0.0, "steps": 0, "runtime": math.nan,
-            "newton": 0}
+            "newton": 0, "outer": 0}
     path = os.path.join(case, "log.interFoam")
     if not os.path.isfile(path):
         return info
@@ -68,6 +70,8 @@ def read_log(case):
                 info["steps"] += 1
             elif line.startswith("ExecutionTime"):
                 info["runtime"] = float(line.split()[2])
+            elif line.startswith("PIMPLE: iteration"):
+                info["outer"] += 1
             elif re.match(r"^\s*\d+: (Converged|Failed)", line):
                 info["newton"] += int(line.split(":")[0])
             elif line.startswith("End"):
@@ -108,11 +112,13 @@ def main():
         f"Free torsional oscillation: Omega0 = {Omega0:.4g} rad/s, "
         f"omega = {omega:.4g} rad/s, amplitude {amplitude:.4g} rad",
         "",
-        f"{'coupling':<12} {'status':<9} {'t':>6} {'steps':>6} {'runtime':>8} "
-        f"{'Newton/step':>11} {'amplitude':>9} {'max |theta - theory|':>21}",
+        f"{'run':<28} {'status':<9} {'t':>6} {'steps':>6} {'runtime':>8} "
+        f"{'outer/step':>10} {'Newton/step':>11} {'amplitude':>9} "
+        f"{'max |theta - theory|':>21}",
     ]
     twists = {}
-    for coupling in COUPLINGS:
+    runs = [c + v for v in VARIANTS for c in COUPLINGS]
+    for coupling in runs:
         case = os.path.join(HERE, coupling)
         log = read_log(case)
         twist = read_twist(case)
@@ -123,20 +129,28 @@ def main():
             default=math.nan,
         )
         per_step = log["newton"]/log["steps"] if log["steps"] else math.nan
+        outer = log["outer"]/log["steps"] if log["steps"] else math.nan
         lines.append(
-            f"{coupling:<12} {log['status']:<9} {log['time']:6.3f} {log['steps']:6d} "
-            f"{log['runtime']:8.1f} {per_step:11.2f} {peak/amplitude:9.4f} "
+            f"{coupling:<28} {log['status']:<9} {log['time']:6.3f} {log['steps']:6d} "
+            f"{log['runtime']:8.1f} {outer:10.2f} {per_step:11.2f} {peak/amplitude:9.4f} "
             f"{error/amplitude:21.2e}"
         )
 
-    common = set(twists["partitioned"]) & set(twists["monolithic"])
-    if common:
-        difference = max(abs(twists["partitioned"][t] - twists["monolithic"][t]) for t in common)
-        lines += ["", f"Largest partitioned - monolithic twist difference: "
-                  f"{difference/amplitude:.2e} of the amplitude"]
+    lines.append("")
+    pairs = [("partitioned" + v, "monolithic" + v) for v in VARIANTS]
+    pairs += [(c, c + "_residualControl") for c in COUPLINGS]
+    for a, b in pairs:
+        common = set(twists[a]) & set(twists[b])
+        if common:
+            difference = max(abs(twists[a][t] - twists[b][t]) for t in common)
+            lines.append(f"Largest {a} - {b} twist difference: "
+                         f"{difference/amplitude:.2e} of the amplitude")
 
     lines += [
         "",
+        "outer/step: PIMPLE outer correctors per time step. The",
+        "*_residualControl runs allow up to 100 and stop once the U residual",
+        "is below 1e-5 (plus one final corrector).",
         "amplitude and max |theta - theory| are relative to the theoretical",
         "amplitude Omega0/omega. The trapezoidal rule lengthens the period by",
         "about (omega dt)^2/12, which accounts for a phase error that grows",

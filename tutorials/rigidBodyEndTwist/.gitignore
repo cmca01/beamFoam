@@ -8,3 +8,6 @@
 /moorFV/monolithic/
 /moorFV/Allrun.out
 /moorFV/partitioned_nOuter*/
+/moorFV/monolithic_nOuter*/
+/moorFV/*_residualControl/
+/moorFV/__pycache__/

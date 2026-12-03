@@ -2,5 +2,7 @@
 /stiffness/
 /period/
 /outer/
+/residual/
+/timestep/
 /animation/
 /Allrun.out

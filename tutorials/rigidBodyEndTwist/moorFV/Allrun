@@ -1,7 +1,11 @@
 #!/bin/sh
 # Mesh once, then run the welded twist case with moorFV's partitioned
 # (FvBeamNewmark) and monolithic (beamFoamCoupled) coupling side by side, each
-# in serial, and compare them
+# in serial, and compare them. Each coupling is run twice: with the 3 PIMPLE
+# outer correctors of base/system/fvSolution, and (*_residualControl) with up
+# to 100, stopped once the U residual falls below 1e-5 (residualControl; the
+# momentum predictor is switched on so that U is solved in every corrector).
+# Usage: CASES="..." ./Allrun     (default: all four cases)
 cd "${0%/*}" || exit 1
 . $WM_PROJECT_DIR/bin/tools/RunFunctions
 
@@ -22,11 +26,13 @@ then
     (cd mesh/beam && runApplication createBeamMesh) || exit 1
 fi
 
-for coupling in partitioned monolithic
+CASES=${CASES:-"partitioned monolithic partitioned_residualControl monolithic_residualControl"}
+
+for coupling in $CASES
 do
     case $coupling in
-        partitioned) solver=FvBeamNewmark;  relax=0.4 ;;
-        monolithic)  solver=beamFoamCoupled; relax=1 ;;
+        partitioned*) solver=FvBeamNewmark;  relax=0.4 ;;
+        monolithic*)  solver=beamFoamCoupled; relax=1 ;;
     esac
 
     rm -rf $coupling
@@ -36,10 +42,23 @@ do
     /bin/cp -R mesh/beam/constant/polyMesh $coupling/constant/beam/
     sed -i -e "s/SOLVER/$solver/" -e "s/RELAX/$relax/" \
         $coupling/constant/dynamicMeshDict
+    case $coupling in
+        *_residualControl)
+            (
+                cd $coupling || exit 1
+                foamDictionary system/fvSolution -entry PIMPLE/nOuterCorrectors \
+                    -set 100 > /dev/null 2>&1
+                foamDictionary system/fvSolution -entry PIMPLE/momentumPredictor \
+                    -set yes > /dev/null 2>&1
+                foamDictionary system/fvSolution -entry PIMPLE/residualControl \
+                    -set "{ U { tolerance 1e-5; relTol 0; } p_rgh { tolerance 1e-5; relTol 0; } }" \
+                    > /dev/null 2>&1
+            ) || exit 1 ;;
+    esac
     touch $coupling/case.foam
 done
 
-for coupling in partitioned monolithic
+for coupling in $CASES
 do
     (cd $coupling && interFoam > log.interFoam 2>&1; echo "$coupling finished") &
 done

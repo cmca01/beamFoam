@@ -4,6 +4,8 @@
 /moorFV/mesh/
 /moorFV/partitioned/
 /moorFV/partitioned_nOuter*/
+/moorFV/monolithic_nOuter*/
+/moorFV/*_residualControl/
 /moorFV/monolithic/
 /plots/
 /Allrun.out

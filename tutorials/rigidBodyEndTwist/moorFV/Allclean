@@ -1,4 +1,4 @@
 #!/bin/sh
 cd "${0%/*}" || exit 1
-rm -rf mesh partitioned monolithic partitioned_nOuter*
+rm -rf mesh partitioned monolithic partitioned_nOuter* monolithic_nOuter* *_residualControl
 rm -f Allrun.out comparison.txt

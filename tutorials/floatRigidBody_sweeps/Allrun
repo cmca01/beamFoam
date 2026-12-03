@@ -8,7 +8,7 @@ cd "${0%/*}" || exit 1
 
 if [ $# -eq 0 ]
 then
-    set -- animation stiffness period outer
+    set -- animation stiffness period outer residual
 fi
 
 cases=""

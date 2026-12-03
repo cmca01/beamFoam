@@ -6,7 +6,7 @@ its mooring line. Like `rigidBodyEndTwist`, each case is run with both
 couplings.
 
 ```sh
-./Allrun [stiffness|period|outer|animation]   # generate, run (NJOBS=10), summarise
+./Allrun [stiffness|period|outer|residual|animation]   # generate, run (NJOBS=10), summarise
 ./summarise.py [sweep ...]                    # summary only; all sweeps also go to summary.txt
 ./Allclean
 ../plot_floatRigidBody_sweeps.py              # plots (Spyder, or SAVE_FIGURES = True)
@@ -37,6 +37,9 @@ number (at most 2 ms).
 - **Line stiffness:** E and G = E/2.8 in `beamInit/makeBeams`. `beamInit`
   rebuilds the line for each case.
 - **Wave period:** `wavePeriod` in `constant/waveProperties`.
+- **PIMPLE:** `nOuterCorrectors` (outer sweep); for the residual sweep also
+  `momentumPredictor yes` and a `residualControl` block in
+  `system/fvSolution`.
 - **Writes:** the sweep cases write fields at 5 and 10 s only, because all
   results come from the function objects in `postProcessing`. The animation
   cases write compressed fields every 0.05 s.
@@ -52,6 +55,10 @@ line's weight on the box changes very little with E.
 - `period`: wave period (s), base line. Values: 0.5, 0.6, 0.8, 1.0, 1.25, 1.5
 - `outer`: PIMPLE outer correctors (`nOuterCorrectors`), base line and
   waves. Values: 1, 2, 3
+- `residual`: up to 100 PIMPLE outer correctors, stopped by `residualControl`
+  (`nOuter100`), base line and waves
+- `timestep`: time step and PIMPLE outer correctors, with coupling
+  relaxation. Not made or run by default: see below
 - `animation`: none: base, for ParaView (`case.foam`)
 
 - **Stiffness sweep:** the line's axial mode on the box, sqrt(EA/(L m)), goes
@@ -63,6 +70,38 @@ line's weight on the box changes very little with E.
 - **Outer corrector sweep:** whether the monolithic coupling, which solves
   the line and the box together, can run with fewer PIMPLE outer correctors
   than the partitioned one.
+- **Residual sweep:** let PIMPLE iterate to convergence instead of a fixed
+  number of correctors. It stops once the initial residual of the
+  corrector's U solve is below 1e-5 (`tolerance 1e-5; relTol 0`), then runs
+  one final corrector. The momentum predictor is switched on, as otherwise U
+  is never solved and its residual never checked. p_rgh has the same
+  tolerance, but OpenFOAM checks the last pressure solve of the corrector,
+  which is converged to the p_rgh solver tolerance (about 1e-8), so in
+  practice U decides. The tolerance comes from a probe with 12 correctors:
+  the U residual falls from about 3e-2 to 1e-3, 3e-5 and 2e-6 in the first
+  four correctors, then levels off near 1e-7 (the U solver's tolerance is
+  1e-6).
+- **Timestep sweep:** coupling relaxation stabilises one outer corrector, but
+  the relaxed load lags, so the results may depend on the time step. Both
+  couplings use relaxation 0.4: partitioned `accelerationRelaxation`, and
+  monolithic `fluidRelaxation` (moorFV's `beamFoamCoupled`, which relaxes the
+  fluid load only, the beam being implicit). Cases `n<nOuter>_Co<maxCo>`:
+  1, 2 and 3 outer correctors at (maxCo, maxDeltaT) = (0.5, 0.002), (0.25,
+  0.001) and (0.1, 0.0004). Base steps at maxDeltaT nearly all the time
+  (Co ≤ 0.51), so both limits are cut together. Cases `n3_Co<maxCo>_r1` are
+  unrelaxed with 3 correctors; the monolithic one at maxCo 0.1 is the
+  reference that `summarise.py` compares every case with (heave difference
+  and amplitudes for t ≥ 5 s). Fields are written at 10 s only and the solver
+  log is gzipped as it runs (`log.interFoam.gz`).
+
+  Run it with `./runTimestep` (`NJOBS`, default 8, runs at once; longest
+  first). It needs a moorFV library with `fluidRelaxation` (moorFV 88f3636 or
+  later) and stops if the first `libfiniteVolumeBeamMooring` on the library
+  path lacks it. `MOORFV_LIBDIR=dir` puts a separately built copy first,
+  e.g. while running cases have the installed one loaded. Estimated cost,
+  scaling the `outer` sweep's run times by the number of steps: about
+  50 CPU hours, about 7 h with 8 jobs (the longest case alone takes about
+  5 h), and about 1.5 GB of disk.
 
 ## Output
 
@@ -70,6 +109,7 @@ line's weight on the box changes very little with E.
 
 - status and the time reached
 - time steps
+- PIMPLE outer correctors per step (mean)
 - beam Newton iterations per step (mean and max, over all outer correctors)
   and in total
 - run time
@@ -152,3 +192,29 @@ Run with a newer build than the results above: the largest line tension is
 - Without fluid forces (`../rigidBodyEndTwist/moorFV`,
   `../rigidFlexibleManipulator/moorFV`), monolithic with one corrector
   matches three to round-off.
+
+## residualControl results (3 Dec 2026)
+
+Same build as the `outer` runs; heave difference is the largest difference
+from `outer/nOuter3/monolithic` for t ≥ 5 s, over its heave amplitude.
+
+| Run | Outer correctors per step (mean / max) | Newton total | Run time | Heave difference |
+| --- | --- | --- | --- | --- |
+| `nOuter100` partitioned (absolute tolerance) | 13.3 / 100 | 199059 | 16890 s | 1.7% |
+| `nOuter100` monolithic (absolute tolerance) | 13.8 / 100 | 284223 | 17577 s | 1.3% |
+| `relTol0.1` partitioned | 3.0 / 3 | 59711 | 3863 s | 3.5% |
+| `relTol0.1` monolithic | 3.0 / 3 | 64408 | 3871 s | 0.014% |
+| `outer/nOuter3` partitioned (for comparison) | 3 | 59678 | 3706 s | 3.5% |
+
+- **Absolute tolerance (`nOuter100`):** stalls once the waves arrive. Ux and
+  Uz converge in about 3 correctors, but Uy, across the tank where the flow is
+  almost zero, levels off at 1e-4 to 1e-3, and OpenFOAM tests the largest
+  component. About 360 steps ran all 100 correctors by t = 4.5 s. The U
+  tolerance was raised from 1e-5 to 1e-4 while running (at t ≈ 5.27 s
+  partitioned, 5.04 s monolithic; `residual/nOuter100/README_toleranceChange`),
+  which cut most steps to 4 correctors, but some still hit 100. Result: 4.6 to
+  4.8 times the run time of 3 correctors. The two couplings come closer (heave
+  difference 2.3% against 3.5% with 3 correctors).
+- **relTol 0.1:** every step stops after exactly 3 correctors (U always falls
+  more than tenfold in the first one), so it reproduces the 3-corrector runs,
+  about 5% slower because the momentum predictor is on.

@@ -3,7 +3,8 @@
 Summarise the floatRigidBody sweeps (run ./Allrun first).
 
 For each case and coupling: whether the run finished, the time reached, the
-time steps, the beam Newton iterations per step (mean and max) and in all,
+time steps, the PIMPLE outer correctors per step (mean), the beam Newton
+iterations per step (mean and max) and in all,
 the run time, the box's surge, heave and pitch amplitudes once the waves
 are up (half the range over t >= T_SETTLED), the largest line tension, and
 the largest partitioned-monolithic heave difference over the same window,
@@ -15,13 +16,18 @@ also writes summary.txt; with sweep names it only prints.
 Usage: ./summarise.py [sweep ...]
 """
 
+import gzip
 import math
 import os
 import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SWEEPS = ["stiffness", "period", "outer", "animation"]
+SWEEPS = ["stiffness", "period", "outer", "residual", "timestep", "animation"]
+
+# timestep sweep: the case the others are compared with (unrelaxed,
+# smallest time step, 3 outer correctors)
+TIMESTEP_REFERENCE = ("n3_Co0.1_r1", "monolithic")
 COUPLINGS = ["partitioned", "monolithic"]
 
 DEPTH = 0.15     # Water depth [m]
@@ -82,21 +88,30 @@ def parameters(case):
 def read_log(case):
     info = {"status": "not run", "time": 0.0, "steps": 0, "runtime": math.nan}
     path = os.path.join(case, "log.interFoam")
+    opener = open
     if not os.path.isfile(path):
-        return info
+        # Long runs compress the log when they end
+        path += ".gz"
+        opener = gzip.open
+        if not os.path.isfile(path):
+            return info
 
     info["status"] = "running"
-    with open(path, errors="replace") as f:
-        for line in f:
-            if line.startswith("Time = "):
-                info["time"] = float(line.split()[2])
-                info["steps"] += 1
-            elif line.startswith("ExecutionTime"):
-                info["runtime"] = float(line.split()[2])
-            elif line.startswith("End"):
-                info["status"] = "finished"
-            elif "FOAM FATAL" in line or line.startswith("#0 ") or "sigFpe" in line:
-                info["status"] = "crashed"
+    with opener(path, "rt", errors="replace") as f:
+        try:
+            for line in f:
+                if line.startswith("Time = "):
+                    info["time"] = float(line.split()[2])
+                    info["steps"] += 1
+                elif line.startswith("ExecutionTime"):
+                    info["runtime"] = float(line.split()[2])
+                elif line.startswith("End"):
+                    info["status"] = "finished"
+                elif "FOAM FATAL" in line or line.startswith("#0 ") or "sigFpe" in line:
+                    info["status"] = "crashed"
+        except EOFError:
+            # Compressed log still being written
+            pass
     return info
 
 
@@ -144,6 +159,7 @@ def summarise_case(case):
     # Time nPimple nBeamSolves nNewton totalNewton
     work = read_columns(os.path.join(post, "beamSolverIterations.dat"), 4)
     newton = [r[3] for r in work]
+    s["outer_mean"] = sum(r[1] for r in work)/len(work) if work else math.nan
     s["newton_mean"] = sum(newton)/len(newton) if newton else math.nan
     s["newton_max"] = max(newton, default=math.nan)
     s["newton_total"] = work[-1][4] if work else math.nan
@@ -173,10 +189,8 @@ def fmt(value, spec):
 
 
 def label_value(label):
-    try:
-        return float(re.sub(r"^[A-Za-z]+", "", label))
-    except ValueError:
-        return 0.0
+    """Sort key: the numbers in the label (e.g. n2_Co0.25 -> (2, 0.25))"""
+    return tuple(float(v) for v in re.findall(r"\d+\.?\d*", label))
 
 
 def summarise(sweep):
@@ -192,13 +206,15 @@ def summarise(sweep):
             for label in sorted(os.listdir(root), key=label_value)
         }
 
+    width = max([9] + [len(label) for label in groups])
     lines = [
         f"Sweep: {sweep}",
-        f"{'case':<8} {'E':>8} {'EA/L':>8} {'omega':>6} {'T':>5} {'lambda':>6} "
-        f"{'coupling':<12} {'status':<9} {'t':>6} {'steps':>6} "
+        f"{'case':<{width}} {'E':>8} {'EA/L':>8} {'omega':>6} {'T':>5} {'lambda':>6} "
+        f"{'coupling':<12} {'status':<9} {'t':>6} {'steps':>6} {'outer':>5} "
         f"{'Newton mean/max':>15} {'total':>7} {'runtime':>8} "
         f"{'surge':>8} {'heave':>8} {'pitch':>8} {'tension':>8} {'part-mono':>9}",
     ]
+    all_results = {}
     for label, directory in groups.items():
         results = {}
         for coupling in COUPLINGS:
@@ -215,17 +231,46 @@ def summarise(sweep):
             )/mono["heave"]
 
         for coupling, s in results.items():
+            all_results[(label, coupling)] = s
             p, log = s["p"], s["log"]
             lines.append(
-                f"{label:<8} {p['E']:8.3g} {p['kAxial']:8.3g} {p['omega']:6.1f} "
+                f"{label:<{width}} {p['E']:8.3g} {p['kAxial']:8.3g} {p['omega']:6.1f} "
                 f"{p['period']:5.2f} {p['wavelength']:6.3f} {coupling:<12} "
                 f"{log['status']:<9} {log['time']:6.3f} {log['steps']:6d} "
+                f"{fmt(s['outer_mean'], '5.2f')} "
                 f"{fmt(s['newton_mean'], '9.2f')}/{fmt(s['newton_max'], '<5.0f')} "
                 f"{fmt(s['newton_total'], '7.0f')} {fmt(log['runtime'], '8.0f')} "
                 f"{fmt(s['surge'], '8.2e')} {fmt(s['heave'], '8.2e')} "
                 f"{fmt(s['pitch'], '8.2e')} {fmt(s['tension'], '8.2e')} "
                 f"{fmt(difference, '9.1e') if coupling == 'monolithic' else '':>9}"
             )
+
+    if sweep == "timestep":
+        lines += reference_differences(all_results, width)
+    return lines
+
+
+def reference_differences(results, width):
+    """timestep sweep: each case's heave against the reference case's"""
+    label, coupling = TIMESTEP_REFERENCE
+    ref = results.get((label, coupling))
+    lines = ["", f"Against the reference ({label} {coupling}), t >= {T_SETTLED:g} s:"]
+    if ref is None or ref["log"]["status"] != "finished":
+        return lines + ["  reference not finished"]
+
+    lines.append(
+        f"{'case':<{width}} {'coupling':<12} {'heave diff':>10} {'heave amp':>9} "
+        f"{'surge amp':>9} {'pitch amp':>9}"
+    )
+    for (case_label, case_coupling), s in results.items():
+        if s["log"]["status"] != "finished":
+            continue
+        diff = heave_difference(s["motion"], ref["motion"])/ref["heave"]
+        rel = [s[k]/ref[k] - 1 for k in ("heave", "surge", "pitch")]
+        lines.append(
+            f"{case_label:<{width}} {case_coupling:<12} {fmt(diff, '10.1e')} "
+            + " ".join(f"{v:+9.1e}" for v in rel)
+        )
     return lines
 
 
@@ -239,12 +284,17 @@ def main():
         "E: line Young's modulus [Pa]; EA/L: line axial stiffness [N/m]; omega:",
         "the line's axial mode sqrt(EA/(L m)) on the box [rad/s]; T: wave period",
         f"[s]; lambda: wavelength in {DEPTH} m of water [m]; t: time reached [s];",
-        "steps: time steps; Newton mean/max: beam Newton iterations per time step",
+        "steps: time steps; outer: PIMPLE outer correctors per time step (residual",
+        "sweep: up to 100, stopped once the U residual is below 1e-5);",
+        "Newton mean/max: beam Newton iterations per time step",
         "(all PIMPLE outer correctors); total: Newton iterations in the run;",
         "runtime: ExecutionTime [s]; surge, heave [m], pitch [rad]: half the",
         f"range for t >= {T_SETTLED:g} s; tension: largest axial line force [N];",
         "part-mono: largest partitioned-monolithic heave difference for",
         f"t >= {T_SETTLED:g} s over the monolithic heave amplitude.",
+        "timestep sweep, against the reference: heave diff, the largest heave",
+        "difference over the reference heave amplitude; amp, the relative",
+        "difference in amplitude.",
     ]
     text = "\n".join(line.rstrip() for line in output)
     print(text)

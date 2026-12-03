@@ -140,7 +140,9 @@ and omega = 39.3 rad/s. dt = 0.002 s, 0.5 s, 3 PIMPLE outer correctors with
 `moveMeshOuterCorrectors`. `Allrun` meshes once (`mesh/`), runs
 `partitioned` (`FvBeamNewmark`, `accelerationRelaxation 0.4`, as in
 floatRigidBody_partioned) and `monolithic` (`beamFoamCoupled`) side by side,
-then `compare.py` writes `comparison.txt`.
+plus `partitioned_residualControl` and `monolithic_residualControl` (below),
+then `compare.py` writes `comparison.txt`. `CASES="..." ./Allrun` runs a
+subset.
 
 - monolithic, 3 outer correctors: peak twist / theory 0.9998 every half period;
   largest deviation from theory 1.0% of the amplitude (period error); run time
@@ -158,6 +160,28 @@ iterated to convergence, it feeds energy into the torsional mode: the
 amplitude grows by 6–7% per half period with 3 correctors and by 0.4% with
 8. With 20 it matches the monolithic result, so the welded coupling is
 consistent; the monolithic solve gets there with 3 correctors.
+
+**residualControl (2 Dec 2026).** The `*_residualControl` runs allow up to
+100 outer correctors and stop once the initial U residual of a corrector is
+below 1e-5 (`residualControl` on U and p_rgh, `relTol 0`; the momentum
+predictor is switched on so that U is solved, and checked, in every
+corrector). OpenFOAM checks p_rgh on the last pressure solve of the
+corrector, which is already converged to the solver tolerance, so U decides.
+
+| Run | outer correctors per step | peak twist / theory | max deviation from theory | run time |
+| --- | --- | --- | --- | --- |
+| monolithic, 3 | 3 | 0.9998 | 1.0% | 171 s |
+| monolithic, residualControl | 4.8 (max 7) | 0.9998 | 1.0% | 272 s |
+| partitioned, 3 | 3 | 1.380 | 38% | 177 s |
+| partitioned, residualControl | 4.9 (max 7) | 1.099 | 10% | 290 s |
+
+- Monolithic: the same twist as with 3 correctors to 5e-14 of the amplitude,
+  at 1.6 times the run time.
+- Partitioned: better than 3 correctors but still unstable (the amplitude
+  grows by about 2% per half period). The fluid has nothing to do here (all
+  air, fluid forces ignored), so the U residual converges in about 5
+  correctors whether or not the body-beam coupling has. A fluid residual does
+  not measure the partitioned coupling's convergence; 20 correctors do.
 
 Two fixes were needed for these runs, and they apply to pinned lines too:
 
