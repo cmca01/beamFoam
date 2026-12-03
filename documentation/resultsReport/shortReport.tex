@@ -1,0 +1,184 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[margin=1.8cm]{geometry}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+
+\title{Monolithic and partitioned beam--rigid-body coupling:\\
+selected results}
+\author{Generated from \texttt{beamFoam/tutorials} by
+\texttt{documentation/resultsReport/makeShortReport.py}}
+\date{\today}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+%======================================================================
+\section{About this report}
+
+A short version of \texttt{resultsReport.pdf} (same folder), which has every
+plot and the run summary tables. Here each case shows only the quantity that
+tells its story and the cost; each sweep shows the cost against the sweep
+value. The order is that of the paper.
+
+\paragraph{Couplings.} \emph{Partitioned}: the body and the beam are solved
+separately and iterated. In beamFoam (\texttt{rigidBodyCoupling partitioned})
+the passes repeat up to 50 times until the body displacement changes by less
+than $10^{-10}$; in moorFV (\texttt{FvBeamNewmark}) there is one pass per
+PIMPLE outer corrector, with acceleration relaxation 0.4.
+\emph{Monolithic}: the body's six degrees of freedom are added to the beam's
+Newton system, so one Newton solve gives both (beamFoam
+\texttt{rigidBodyCoupling monolithic}; in moorFV \texttt{beamFoamCoupled}
+calls it once per PIMPLE outer corrector). Partitioned runs are drawn in
+oranges, monolithic in blues.
+
+\paragraph{Quantities.}
+\begin{description}
+  \item[displacement] of the body's centre of mass from its start [m];
+    \textbf{rotation vector} $\log Q$ (axis $\times$ angle, beamFoam) or
+    \textbf{XYZ Euler angles} (moorFV) [rad]; \textbf{angular velocity}
+    $\omega$ [rad/s]; all in global axes.
+  \item[beam force on body] the force the beam's end exerts on the body [N].
+  \item[line axial force] (floatRigidBody) the line's end force along its
+    tangent at the box, positive in tension [N].
+  \item[difference] (right-hand panels) $|y_\text{mono}(t) -
+    y_\text{part}(t)|$ of the plotted component, the partitioned run
+    interpolated to the monolithic times; log scale; points where the
+    two are identical are left out. The beamFoam output files carry about
+    six significant digits, so a difference near $10^{-6}$ times the value
+    (the flat steps in these panels) is the written precision, not a
+    disagreement between the couplings.
+  \item[beam Newton iterations per time step] Newton iterations of the beam
+    (or beam + body) system, summed over every beam solve in the step: all
+    partitioned coupling passes, and in moorFV all PIMPLE outer correctors.
+    Mean over the run and maximum.
+  \item[execution time per time step] OpenFOAM's \texttt{ExecutionTime} (CPU
+    time) at the end of the run divided by the number of time steps [ms].
+    Several runs shared the machine, so compare times only roughly.
+  \item[totals] Newton iterations and execution time of the whole run. A run
+    that crashed is drawn with an open marker or hatched bar: its mean values
+    are over the steps it completed and its totals over the time it reached.
+  \item[outer correctors] PIMPLE outer correctors per time step in moorFV:
+    fixed (\texttt{nOuterCorrectors}), or up to 100 stopped by
+    \texttt{residualControl} on the U residual (\emph{abs.\ tol.}: U below
+    $10^{-5}$; \emph{relTol 0.1}: U below a tenth of its first residual in
+    the step).
+\end{description}
+
+%======================================================================
+\section{rigidBodyEnd verification cases}
+
+beamFoam only, no fluid: a 2~m rod along $+x$, fixed at \texttt{left}, with
+a 10~kg body pinned to \texttt{right}. \texttt{hangingMass} (damped,
+settles at the static stretch) and \texttt{axialOscillation} (axial
+oscillation) are plotted along the rod; \texttt{pendulum},
+\texttt{hangingBody} and \texttt{compoundPendulum} swing under gravity;
+\texttt{freeRotation} spins an asymmetric body with no gravity. For each the
+component with the largest motion is plotted. Partitioned and monolithic
+agree to round-off or to the partitioned tolerance; monolithic needs 2--4
+Newton iterations per step against 6--13 for partitioned (52 at most, in
+\texttt{freeRotation}), and 10--75\% less time per step.
+
+\input{generated/short_rigidBodyEnd}
+
+\clearpage
+%======================================================================
+\section{Rigid-flexible manipulator}
+
+Ibrahimbegovic \& Mamouri (2000, §6.2): a rigid crank (the body, started at
+10~rad/s) turns about a hinge and drives a 0.8~m flexible link through a pin;
+no gravity, no fluid load; $\Delta t = 0.01$~s, 2~s. Run in beamFoam and in
+moorFV (\texttt{test} mode) with fixed PIMPLE outer correctors and with
+residualControl. All monolithic runs follow the published free-end path, as
+does beamFoam partitioned (coupling iterated to convergence). moorFV
+partitioned does not: with 3 correctors its unconverged coupling blows up
+and it crashes at 0.68~s; with residualControl it stops on the U residual
+while the body--beam coupling is still unconverged, so the crank speeds up
+(to 10.8~rad/s by 2~s) and the free end drifts out of phase (0.6~m off).
+It needs 20 correctors to follow the path.
+
+\input{generated/short_manipulator}
+
+\clearpage
+%======================================================================
+\section{rigidBodyEndWhirl: pinned body}
+
+beamFoam only. A 2~m rod (tip stiffness $3EI/L^3 = 100$~N/m) clamped at
+\texttt{left}; a 1~kg body pinned to \texttt{right} with its centre of mass
+0.1~m off the rod axis. A constant moment $M$ about the rod axis spins the
+body up against damping ($M/c$), and the off-axis mass whirls the rod tip
+(critical speed 10~rad/s). Plotted: the spin $\omega_x$ and the sideways
+displacement $y$. Sweeps: applied moment $M$ = 0.075--0.9~N\,m, and $EI$
+(with $EA$) 0.25--64 times base. Monolithic takes 3--4 Newton iterations
+per step throughout; partitioned takes 7--15, and crashes in the first time
+steps at $EI \times 16$ and $\times 64$, where the partitioned stability
+number $\beta\,\Delta t^2 EA/(L\,m)$ passes about 1.
+
+\subsection{Base case}
+\input{generated/short_whirl}
+
+\clearpage
+%======================================================================
+\section{rigidBodyEndTwist: welded body}
+
+A body \textbf{welded} to the end of a rod, so the beam's end moment twists
+the body. \textbf{beamFoam}: a 2~m rod clamped at \texttt{left}, a 1~kg body
+($J = 0.05$~kg\,m$^2$) welded to \texttt{right}; a step moment about the rod
+axis against angular damping; the twist oscillates and settles on the static
+twist $ML/(GI_p)$; $\Delta t = 1$~ms, 1.5~s. The base-case plot is the
+\texttt{animation} pair, run with $M = 205.14$~N\,m (static twist 2~rad).
+Plotted: the rotation vector $x$ (the twist) and $\omega_x$. Sweeps: the
+moment, labelled by its static twist (0.1--6~rad), and the shear modulus
+$G$ (0.25--16384 times base). Monolithic takes 2 Newton iterations per step
+in every run; partitioned 4.2--57, rising with $G$, and crashes at
+$G\times 4096$ and $\times 16384$ and at a twist of 6~rad (past Greenhill's
+torque, where the rod buckles).
+
+\textbf{moorFV}: the same rod welded to moorFV's box in an all-air interFoam
+domain (no fluid force, no gravity), started spinning at 7.86~rad/s about
+the rod axis: a free torsional oscillation with amplitude 0.2~rad and
+$\omega = 39.3$~rad/s. Monolithic matches the theory with any number of
+outer correctors (1\% amplitude error); partitioned has a 38\% amplitude
+error with 3 correctors and 10\% with residualControl.
+
+\subsection{beamFoam base case}
+\input{generated/short_twist}
+
+\clearpage
+%======================================================================
+\section{floatRigidBody: floating box moored by a beam}
+
+moorFV with interFoam: a 0.124~kg box floats half submerged in a wave tank,
+free to surge, heave and pitch, moored to the floor by one beam line
+(0.236~m, $EA/L = 66.6$~N/m). StokesII waves 0.02~m high, period 1~s;
+10~s with the time step set by the Courant number. Plotted: heave, pitch
+and the line's axial force at the box, with 3 PIMPLE outer correctors and
+with residualControl.
+
+\textbf{PIMPLE settings} (current build): with one corrector monolithic
+crashes at 0.34~s (added-mass instability: \texttt{beamFoamCoupled} holds
+the fluid force fixed and does not relax); with 2 correctors it is within
+1.3\% of 3. residualControl with relTol 0.1 always stops at 3 correctors
+and repeats the 3-corrector results; with the absolute tolerance the runs
+average 13--14 correctors (up to 100), cost 4.6--4.8 times the run time,
+and bring the two couplings only a little closer (heave difference 2.3\%
+against 3.5\%). Here the fluid solve dominates the cost, so the two
+couplings cost the same per step.
+
+\textbf{Sweeps} (30 October build, 3 correctors): line stiffness $E$
+(0.25--1024 times base) and wave period (0.5--1.5~s). Many runs crash, both
+partitioned and monolithic, mostly in ground-contact Newton failures of the
+line on the tank floor, not in the body coupling.
+
+\subsection{Motion and PIMPLE settings}
+\input{generated/short_float}
+
+\end{document}
