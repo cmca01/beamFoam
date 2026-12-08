@@ -218,3 +218,40 @@ from `outer/nOuter3/monolithic` for t ≥ 5 s, over its heave amplitude.
 - **relTol 0.1:** every step stops after exactly 3 correctors (U always falls
   more than tenfold in the first one), so it reproduces the 3-corrector runs,
   about 5% slower because the momentum predictor is on.
+
+## Timestep results (7 Dec 2026)
+
+Run with moorFV 88f3636 (`fluidRelaxation`). All 24 runs reached 10 s.
+Largest heave difference from the reference (`n3_Co0.1_r1` monolithic) for
+t ≥ 5 s, over the reference heave amplitude, partitioned / monolithic:
+
+| Case | maxCo 0.5 | maxCo 0.25 | maxCo 0.1 |
+| --- | --- | --- | --- |
+| 1 corrector, r = 0.4 | 7.1% / 7.2% | 3.5% / 3.1% | 0.9% / 0.9% |
+| 2 correctors, r = 0.4 | 10% / 6.3% | 10% / 2.6% | 14% / 0.3% |
+| 3 correctors, r = 0.4 | 6.8% / 5.1% | 5.4% / 2.3% | 6.2% / 0.3% |
+| 3 correctors, unrelaxed | 4.2% / 4.2% | 2.5% / 2.1% | 0.9% / reference |
+| Run time, 1 corrector / 3 unrelaxed (monolithic) | 1.7k / 5.6k s | 3.8k / 9.8k s | 8.8k / 23.3k s |
+
+- **One corrector:** relaxation keeps monolithic stable at every time step
+  (unrelaxed it crashes at 0.34 s, see above). Its error falls with the time
+  step (7%, 3%, 0.9%), and both couplings agree to within 0.4% of the
+  amplitude.
+- **Monolithic with 2 or 3 correctors:** converges to the reference as the
+  time step falls (0.3% at maxCo 0.1); relaxation adds little error.
+- **Partitioned with 2 or 3 correctors and relaxation:** does not converge
+  with the time step. The box drifts further in surge than the reference,
+  by 22 mm (2 correctors) and 9 mm (3 correctors) at 8–10 s for maxCo 0.1.
+  Most of the heave difference is this drift: the box meets the
+  1.09 m wave at a shifted phase, which accounts for 1.24 of the 1.39 mm
+  (2 correctors) and 0.53 of the 0.61 mm (3 correctors). The heave amplitude
+  itself is within 1%. Unrelaxed partitioned and one-corrector partitioned do
+  not drift (under 1 mm), so the drift comes from relaxation combined with
+  more than one corrector. The cause has not been found.
+- **Cost:** one corrector at a smaller time step is cheaper for the same
+  accuracy than three at a larger one (monolithic 0.9% in 8.8k s at maxCo 0.1,
+  against 2.1% in 9.8k s for 3 unrelaxed correctors at maxCo 0.25).
+
+Plots: `../plot_floatRigidBody_timestep.py` (histories of `n2_Co0.1`,
+`n3_Co0.1` and `n1_Co0.1` against the reference, and the heave difference
+against maxCo and run time).

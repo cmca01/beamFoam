@@ -48,9 +48,57 @@ nOuter100    5e+06     66.6   23.1  1.00  1.090 monolithic   finished  10.000   
 
 Sweep: timestep
 case                E     EA/L  omega     T lambda coupling     status         t  steps outer Newton mean/max   total  runtime    surge    heave    pitch  tension part-mono
+n1_Co0.1        5e+06     66.6   23.1  1.00  1.090 partitioned  finished  10.000  25501  1.00      4.13/5      105351     8798 1.97e-02 9.87e-03 7.27e-02 2.76e-02
+n1_Co0.1        5e+06     66.6   23.1  1.00  1.090 monolithic   finished  10.000  25499  1.00      4.00/5      102065     8795 1.97e-02 9.87e-03 7.27e-02 2.76e-02   1.9e-03
+n1_Co0.25       5e+06     66.6   23.1  1.00  1.090 partitioned  finished  10.000  10154  1.00      4.56/5       46341     3776 2.06e-02 9.86e-03 7.28e-02 2.76e-02
+n1_Co0.25       5e+06     66.6   23.1  1.00  1.090 monolithic   finished  10.000  10152  1.00      4.53/5       46002     3774 2.07e-02 9.86e-03 7.28e-02 2.76e-02   4.9e-03
+n1_Co0.5        5e+06     66.6   23.1  1.00  1.090 partitioned  finished  10.000   5117  1.00      4.71/5       24116     1656 2.21e-02 9.87e-03 7.28e-02 2.76e-02
+n1_Co0.5        5e+06     66.6   23.1  1.00  1.090 monolithic   finished  10.000   5115  1.00      4.70/5       24028     1741 2.22e-02 9.87e-03 7.28e-02 2.76e-02   1.0e-02
+n2_Co0.1        5e+06     66.6   23.1  1.00  1.090 partitioned  finished  10.000  26119  2.00      7.33/9      191557    16551 2.24e-02 9.91e-03 7.54e-02 2.76e-02
+n2_Co0.1        5e+06     66.6   23.1  1.00  1.090 monolithic   finished  10.000  25439  2.00      7.98/9      202930    16038 1.95e-02 9.84e-03 7.23e-02 2.76e-02   1.4e-01
+n2_Co0.25       5e+06     66.6   23.1  1.00  1.090 partitioned  finished  10.000  10278  2.00      8.46/9       86985     7035 2.13e-02 9.82e-03 7.32e-02 2.76e-02
+n2_Co0.25       5e+06     66.6   23.1  1.00  1.090 monolithic   finished  10.000  10126  2.00      8.51/9       86186     6874 2.02e-02 9.79e-03 7.16e-02 2.76e-02   8.1e-02
+n2_Co0.5        5e+06     66.6   23.1  1.00  1.090 partitioned  finished  10.000   5137  2.00      8.70/9       44670     3717 2.15e-02 9.73e-03 7.14e-02 2.76e-02
+n2_Co0.5        5e+06     66.6   23.1  1.00  1.090 monolithic   finished  10.000   5089  2.00      8.68/9       44186     3845 2.12e-02 9.71e-03 7.06e-02 2.76e-02   5.9e-02
+n3_Co0.1        5e+06     66.6   23.1  1.00  1.090 partitioned  finished  10.000  25644  3.00     10.03/12     257126    23507 2.05e-02 9.85e-03 7.36e-02 2.76e-02
+n3_Co0.1        5e+06     66.6   23.1  1.00  1.090 monolithic   finished  10.000  25431  3.00     11.95/13     304001    23304 1.94e-02 9.84e-03 7.22e-02 2.76e-02   6.1e-02
+n3_Co0.1_r1     5e+06     66.6   23.1  1.00  1.090 partitioned  finished  10.000  25418  3.00     10.34/12     262804    23802 1.95e-02 9.81e-03 7.25e-02 2.76e-02
+n3_Co0.1_r1     5e+06     66.6   23.1  1.00  1.090 monolithic   finished  10.000  25426  3.00     11.95/13     303958    23315 1.94e-02 9.84e-03 7.22e-02 2.76e-02   9.0e-03
+n3_Co0.25       5e+06     66.6   23.1  1.00  1.090 partitioned  finished  10.000  10186  3.00     11.43/12     116470     9898 2.04e-02 9.79e-03 7.22e-02 2.76e-02
+n3_Co0.25       5e+06     66.6   23.1  1.00  1.090 monolithic   finished  10.000  10126  3.00     12.50/13     126528     9790 2.00e-02 9.78e-03 7.15e-02 2.76e-02   4.3e-02
+n3_Co0.25_r1    5e+06     66.6   23.1  1.00  1.090 partitioned  finished  10.000  10123  3.00     11.46/12     115991     9865 1.99e-02 9.77e-03 7.16e-02 2.76e-02
+n3_Co0.25_r1    5e+06     66.6   23.1  1.00  1.090 monolithic   finished  10.000  10122  3.00     12.50/13     126480     9756 1.98e-02 9.78e-03 7.15e-02 2.76e-02   8.4e-03
+n3_Co0.5        5e+06     66.6   23.1  1.00  1.090 partitioned  finished  10.000   5103  3.00     11.70/12      59687     5298 2.08e-02 9.71e-03 7.09e-02 2.76e-02
+n3_Co0.5        5e+06     66.6   23.1  1.00  1.090 monolithic   finished  10.000   5083  3.00     12.67/13      64424     5323 2.07e-02 9.70e-03 7.05e-02 2.76e-02   2.9e-02
+n3_Co0.5_r1     5e+06     66.6   23.1  1.00  1.090 partitioned  finished  10.000   5081  3.00     11.70/12      59473     5601 2.05e-02 9.69e-03 7.05e-02 2.76e-02
+n3_Co0.5_r1     5e+06     66.6   23.1  1.00  1.090 monolithic   finished  10.000   5079  3.00     12.67/13      64375     5591 2.04e-02 9.70e-03 7.04e-02 2.76e-02   1.0e-02
 
 Against the reference (n3_Co0.1_r1 monolithic), t >= 5 s:
-  reference not finished
+case         coupling     heave diff heave amp surge amp pitch amp
+n1_Co0.1     partitioned     8.8e-03  +3.3e-03  +1.6e-02  +7.2e-03
+n1_Co0.1     monolithic      8.9e-03  +3.4e-03  +1.7e-02  +7.2e-03
+n1_Co0.25    partitioned     3.5e-02  +2.5e-03  +6.4e-02  +7.5e-03
+n1_Co0.25    monolithic      3.1e-02  +2.5e-03  +6.7e-02  +7.5e-03
+n1_Co0.5     partitioned     7.1e-02  +3.3e-03  +1.4e-01  +8.5e-03
+n1_Co0.5     monolithic      7.2e-02  +3.2e-03  +1.5e-01  +8.4e-03
+n2_Co0.1     partitioned     1.4e-01  +7.0e-03  +1.6e-01  +4.5e-02
+n2_Co0.1     monolithic      3.1e-03  +2.7e-04  +6.6e-03  +3.2e-04
+n2_Co0.25    partitioned     1.0e-01  -1.7e-03  +9.7e-02  +1.3e-02
+n2_Co0.25    monolithic      2.6e-02  -5.0e-03  +4.4e-02  -9.1e-03
+n2_Co0.5     partitioned     1.0e-01  -1.1e-02  +1.1e-01  -1.1e-02
+n2_Co0.5     monolithic      6.3e-02  -1.3e-02  +9.4e-02  -2.3e-02
+n3_Co0.1     partitioned     6.2e-02  +1.4e-03  +5.6e-02  +1.9e-02
+n3_Co0.1     monolithic      2.8e-03  +1.0e-04  +3.1e-03  +1.2e-04
+n3_Co0.1_r1  partitioned     9.0e-03  -2.7e-03  +5.0e-03  +4.1e-03
+n3_Co0.1_r1  monolithic      0.0e+00  +0.0e+00  +0.0e+00  +0.0e+00
+n3_Co0.25    partitioned     5.4e-02  -4.6e-03  +5.2e-02  -3.2e-04
+n3_Co0.25    monolithic      2.3e-02  -5.4e-03  +3.2e-02  -9.6e-03
+n3_Co0.25_r1 partitioned     2.5e-02  -7.2e-03  +2.7e-02  -8.1e-03
+n3_Co0.25_r1 monolithic      2.1e-02  -5.8e-03  +2.4e-02  -1.0e-02
+n3_Co0.5     partitioned     6.8e-02  -1.3e-02  +7.5e-02  -1.9e-02
+n3_Co0.5     monolithic      5.1e-02  -1.4e-02  +6.9e-02  -2.4e-02
+n3_Co0.5_r1  partitioned     4.2e-02  -1.5e-02  +5.6e-02  -2.4e-02
+n3_Co0.5_r1  monolithic      4.2e-02  -1.4e-02  +5.4e-02  -2.5e-02
 
 Sweep: animation
 case             E     EA/L  omega     T lambda coupling     status         t  steps outer Newton mean/max   total  runtime    surge    heave    pitch  tension part-mono

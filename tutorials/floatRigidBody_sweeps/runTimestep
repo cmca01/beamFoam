@@ -1,0 +1,62 @@
+#!/bin/sh
+# Generate and run the timestep sweep (see makeCases), several cases at once
+# (each in serial, on one core), longest first, then summarise it.
+#
+# The monolithic cases need moorFV's beamFoamCoupled with fluidRelaxation
+# (moorFV commit 88f3636 or later): without it the entry is ignored and the
+# one-corrector cases crash. MOORFV_LIBDIR, if set, is put first on the
+# library path, for a copy of libfiniteVolumeBeamMooring built apart from the
+# installed one (e.g. while other runs have the installed one loaded).
+#
+# Usage: [NJOBS=8] [MOORFV_LIBDIR=dir] ./runTimestep
+cd "${0%/*}" || exit 1
+
+if [ -n "$MOORFV_LIBDIR" ]
+then
+    FOAM_LD_LIBRARY_PATH="$MOORFV_LIBDIR:$FOAM_LD_LIBRARY_PATH"
+    DYLD_LIBRARY_PATH="$FOAM_LD_LIBRARY_PATH"
+    LD_LIBRARY_PATH="$MOORFV_LIBDIR:$LD_LIBRARY_PATH"
+    export FOAM_LD_LIBRARY_PATH DYLD_LIBRARY_PATH LD_LIBRARY_PATH
+fi
+
+# The first libfiniteVolumeBeamMooring on the library path must know
+# fluidRelaxation
+lib=""
+oldIFS="$IFS"
+IFS=:
+for dir in $FOAM_LD_LIBRARY_PATH $LD_LIBRARY_PATH
+do
+    for f in "$dir"/libfiniteVolumeBeamMooring.dylib "$dir"/libfiniteVolumeBeamMooring.so
+    do
+        if [ -z "$lib" ] && [ -f "$f" ]
+        then
+            lib="$f"
+        fi
+    done
+done
+IFS="$oldIFS"
+
+if [ -z "$lib" ] || ! grep -a -q fluidRelaxation "$lib"
+then
+    echo "runTimestep: ${lib:-libfiniteVolumeBeamMooring (not found)} has no"
+    echo "beamFoamCoupled fluidRelaxation: rebuild moorFV or set MOORFV_LIBDIR"
+    exit 1
+fi
+echo "runTimestep: using $lib"
+
+./makeCases timestep || exit 1
+
+# Longest first: smallest time step, most correctors
+cases=""
+for co in 0.1 0.25 0.5
+do
+    for n in 3 2 1
+    do
+        cases="$cases $(ls -d timestep/n${n}_Co${co}*/*)"
+    done
+done
+
+echo $cases | tr ' ' '\n' | OMP_NUM_THREADS=1 xargs -P "${NJOBS:-8}" -I{} \
+    sh -c 'cd {} && ./Allrun > Allrun.out 2>&1; echo "{} finished"'
+
+./summarise.py timestep
