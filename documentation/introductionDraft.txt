@@ -1,0 +1,199 @@
+Introduction draft: monolithic beam + rigid body paper
+Revised 24 November 2026 after the fact check in literatureReviewFactCheck.txt.
+Second revision 24 November 2026 after the second fact check (same file).
+Citations are author-year; every work is in the EndNote group
+"Monolithic Solver References Claude" except where noted under OPEN ITEMS.
+
+
+1. INTRODUCTION
+
+Floating offshore structures are moving from demonstration towards commercial
+deployment, with floating wind progressing through industry programmes towards
+commercial scale (Carbon Trust, 2020, 2025), and wave energy converters and
+floating multi-purpose platforms under active development (Marino et al.,
+2024). For moored floating systems, the mooring
+lines influence station keeping, body motion and structural loads. Their own
+response can be strongly nonlinear: catenary lines lift off and touch down on
+the seabed, and in severe seas lines can go slack and then snap taut. Bending
+stiffness can matter in these slack events (Palm and Eskilsson, 2020; Davidson
+and Ringwood, 2017). Computational fluid dynamics (CFD) is increasingly used to
+resolve viscous and nonlinear wave-body interaction (Darling and Schmidt,
+2024). The resulting predictions depend on both the mooring model and how it
+is coupled to the body.
+
+
+1.1 Mooring line models
+
+Conventional quasi-static models solve the static line equations at each
+instant and neglect line inertia and dynamic hydrodynamic loading (Oppenheim
+and Wilson, 1982; Masciola et al., 2013). They are inexpensive but can
+underpredict dynamic line tension (Hall et al., 2014). Lumped-mass models
+represent the line as point masses connected by axial spring-dampers, with
+Morison loading and seabed contact (Hall and Goupee, 2015). MoorDyn is of this
+type; its original constitutive model includes axial tension and damping but
+neglects bending and torsional stiffness. Bending stiffness was added later
+(Hall et al., 2021). Dynamic cable models have also been built
+on finite differences and finite elements. Chen et al. (2018) included bending
+and torsional stiffness in a finite-difference model. Palm et al. (2016)
+coupled a high-order finite element cable model to CFD, and Palm and Eskilsson
+(2020) later examined how bending stiffness affects snap loads.
+
+A geometrically exact, shear-deformable description of slender structures
+under large displacement and finite rotation is given by the beam theory of
+Reissner (1972, 1981) and Simo (1985). Its finite element treatment for statics
+and dynamics was developed by Simo and Vu-Quoc (1986, 1988) and Cardona and
+Geradin (1988). Further work addressed the choice of rotation parameters
+(Ibrahimbegovic, 1997) and objective strain measures in the discretised theory
+(Crisfield and Jelenic, 1999). Geometrically exact rod models have already been
+applied to mooring lines coupled to viscous-flow solvers. Martin and Bihs
+(2021) used a finite-difference Cosserat rod with bending, shear and torsion in
+a two-phase CFD wave tank. In parallel, finite-volume methods for solid
+mechanics have matured (Cardiff and Demirdzic, 2021), and a cell-centred
+finite-volume formulation of the Simo-Reissner beam has been developed (Tukovic
+et al., 2019; Bali et al., 2022) and released as the open-source solver
+beamFoam (Bali et al., 2025). Taran et al. (2025) coupled this beam to a CFD
+model of a moored floating body within OpenFOAM.
+
+
+1.2 Coupling the body and its moorings
+
+CFD-mooring couplings are commonly partitioned. The body solver passes fairlead
+positions and velocities to the mooring solver, and the mooring solver returns
+the fairlead forces and their resultant moments on the body, with end couples
+where the line model and connection transmit them (Eskilsson and Palm, 2022;
+Chen and Hall, 2022; Lee et al., 2021; Jeon et al., 2023; Huang et al., 2022).
+Explicit partitioned schemes use lagged or predicted interface data. Strongly
+coupled partitioned schemes iterate to satisfy the coupled discrete equations
+within each time step; either approach may use subcycling. In Lee et al. (2021),
+for example, the mooring force computed at one step acts on the platform at
+the next.
+
+Partitioned analysis of coupled mechanical systems was reviewed by Felippa et
+al. (2001). Its stability depends on the specific algorithm. In
+fluid-structure interaction (FSI), conventional sequentially staggered schemes
+for incompressible flow can be unstable for light structures. This is the
+added-mass instability (Causin et al., 2005), and for some schemes it worsens
+as the time step is reduced (Forster et al., 2007; Idelsohn et al., 2009).
+Iterating within the time step does not by itself guarantee convergence.
+Unrelaxed block Gauss-Seidel iteration may diverge (Joosten et al., 2009).
+Relaxation (Kuttler and Wall, 2008) and Newton or quasi-Newton interface
+methods (Matthies and Steindorf, 2003; Matthies et al., 2006; Degroote et al.,
+2009) can improve robustness and accelerate convergence, with performance
+depending on the coupling and implementation. Specially designed partitioned schemes
+can also remain stable for light rigid bodies (Banks et al., 2017).
+Floating-platform CFD uses the same remedies between the fluid and the body
+(Dunbar et al., 2015). In multibody dynamics, the convergence and stability of
+co-simulation and dynamic iteration depend on the coupling conditions, the
+subsystem properties and the macro time step (Kubler and Schiehlen, 2000;
+Arnold and Gunther, 2001; Schweizer et al., 2015).
+
+The alternative is to solve the coupled subsystems in one system of equations.
+Monolithic FSI solvers apply Newton's method to the complete coupled system
+with suitable preconditioning (Heil, 2004; Gee et al., 2011). Their efficiency
+relative to partitioned methods depends on the problem, the solver and the
+preconditioner (Heil et al., 2008; Degroote et al., 2009). In flexible
+multibody dynamics, beams, rigid components and joints are routinely treated
+together (Cardona et al., 1991; Shabana, 1997). Ibrahimbegovic and Mamouri
+(2000) imposed rigid-component and joint constraints on 3D geometrically exact
+beams. Jelenic and Crisfield (2001) extended a master-slave treatment of joints
+to beam dynamics. Energy-consistent integrators for constrained multibody
+systems have also been developed (Betsch and Leyendecker, 2006; Lens and
+Cardona, 2008). Such systems are integrated with implicit schemes such as
+Newmark (1959) and generalised-alpha (Chung and Hulbert, 1993; Arnold and
+Bruls, 2007), including Lie-group variants (Bruls and Cardona, 2010). In
+offshore engineering, hulls and moorings are analysed together in coupled
+time-domain and multibody models (Kreuzer and Wilke, 2002; Low and Langley,
+2006; Tahar and Kim, 2008). Related monolithic hydroelastic work couples
+linearised potential flow and Mindlin-Timoshenko structural models in the
+frequency domain, with moorings represented by linear springs (Pradnyanata and
+Colomes, 2026).
+
+
+1.3 Present work
+
+Building on the finite-volume mooring framework of Taran et al. (2025), this
+work treats the beam and rigid body in a common Newton system. The focus is the
+consistent interface linearisation and its effect on convergence when line
+stiffness makes force-lagged fixed-point coupling difficult. The attachment
+compatibility conditions are eliminated. The beam and body residuals, together
+with their coupling derivatives, are assembled into one linear system and
+solved at each Newton iteration. The fluid remains coupled to the body through
+the outer iteration of the CFD solver.
+
+We also analyse a force-lagged partitioned algorithm for the same subsystem, on
+a scalar linear model: an undamped body of constant directional effective mass
+m_pin at the attachment, connected to a massless spring of stiffness k, with
+external loads frozen during the coupling iteration, integrated by Newmark in
+displacement form with parameter beta and time step dt. Defining
+
+    s = beta dt^2 k / m_pin >= 0,
+
+the unrelaxed iteration converges for s < 1. With constant relaxation weight w
+its error factor is q = 1 - w(1 + s), and convergence requires
+0 < w < 2/(1 + s). The monolithic linear solve avoids this fixed-point
+convergence restriction. Nonlinear convergence and coupling to the flow are
+assessed separately.
+
+The contributions are:
+
+  1. A monolithic Newton formulation of a cell-centred finite-volume
+     geometrically exact beam coupled to a rigid body. It uses force and
+     moment balance residuals and consistent displacement-based Newmark time
+     integration, with an incremental rotation-vector update.
+
+  2. Kinematic elimination of the attachment variables for spherical (pinned)
+     and welded connections, including their derivatives with respect to body
+     rotation.
+
+  3. Derivation and verification of the interface blocks of the coupled
+     Jacobian. These include the derivatives of the attachment kinematics and
+     of the transmitted forces and moments, and the sources of non-symmetry in
+     the present formulation are identified.
+
+  4. A convergence analysis of a force-lagged partitioned algorithm with
+     relaxation, compared with the monolithic solve in iteration count and
+     cost at equal tolerance.
+
+  5. Verification against analytical solutions and a rigid-flexible
+     manipulator problem adapted from Ibrahimbegovic and Mamouri (2000),
+     followed by application to moored floating bodies in waves.
+
+[Layout paragraph: Section 2 governing equations of the beam, rigid body and
+joint; Section 3 finite-volume discretisation and time integration; Section 4
+monolithic coupling; Section 5 the partitioned scheme and its convergence
+limit; Section 6 coupling with the flow solver; Sections 7 and 8 verification
+and application; Section 9 discussion; Section 10 conclusions.]
+
+
+OPEN ITEMS
+
+EndNote:
+  - Add Palm and Eskilsson 2020 (#42) and Matthies et al. 2006 (#230) to the
+    group (both already in the library). #42 has no DOI: add
+    10.3390/jmse8100795.
+  - Import Pradnyanata and Colomes 2026, J. Fluids Struct. 148,
+    DOI 10.1016/j.jfluidstructs.2026.104734.
+  - Apply the metadata repairs in literatureReviewFactCheck.txt section 7
+    (worst: author fields of #72, #107, #173).
+
+Claims still to be backed by evidence:
+  - Contribution 5: the manipulator case is adapted, not reproduced. In the
+    paper's verification section, disclose the differences listed in
+    tutorials/rigidFlexibleManipulator/README.md: free crank started at
+    10 rad/s instead of a prescribed constant speed; inferred initial link
+    spin; force-only pin equal to a revolute joint only because the motion is
+    planar; the reference is a rigid-link RK4 ODE, not published data and not
+    an analytical solution. Keep comparisons with analytical solutions, the
+    rigid-link reference, published data and converged partitioned results
+    separate; monolithic-vs-partitioned agreement is a consistency check.
+  - The outline's "one PIMPLE outer corrector is enough": first establish
+    fluid-body coupling convergence and solution accuracy with one corrector,
+    then compare wall time. Wall time alone cannot show sufficiency.
+  - Cost studies: compare at comparable error, with the same residual
+    definitions and scaling; equal numeric tolerances in different norms are
+    not equal accuracy.
+  - The threshold s < 1 is exact for the linear model only; for the beam,
+    k ~ EA/L approximates the interface stiffness, so state that separately
+    (in the paper's section 5, not the introduction).
+  - Before submission, rerun the novelty search (MoorDyn v2 bodies, OrcaFlex
+    implicit solve, CableDyn, 2025-26 work).

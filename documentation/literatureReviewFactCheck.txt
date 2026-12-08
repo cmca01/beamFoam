@@ -1,0 +1,1295 @@
+LATEST REVIEW: SECOND REWRITE OF introductionDraft.txt
+Reviewed: 24 November 2026
+Draft identified by: “Second revision 24 November 2026 after the second fact check”
+Draft length: 199 lines
+
+CURRENT VERDICT
+
+The second rewrite addresses the substantive corrections from the preceding
+review. I found no remaining major claim–citation mismatch in the revised
+passages. The 63 cited works have traceable bibliographic identities through the
+previous audit and the targeted checks described below. No new references were
+introduced by this rewrite.
+
+The introduction is now defensible as a literature-based draft. This is not a
+certification that every full paper has been read in its entirety, that the
+proposed method has been numerically verified, or that the final bibliography
+is ready for submission. The draft has author–year citations but no complete
+formatted bibliography. Outstanding EndNote problems are listed below.
+
+This is the current assessment. The earlier reports retained below are historical;
+their criticisms of superseded wording should not be treated as outstanding
+corrections to the current draft.
+
+WHAT WAS CHECKED
+
+- Read the entire current introduction and OPEN ITEMS section.
+- Compared changed passages with the previous source-based assessments.
+- Rechecked primary publication records for Palm–Eskilsson (2020) and
+  Pradnyanata–Colomes (2026); retained the previously checked Banks (2017)
+  identity and claim assessment. The direct Elsevier Banks page returned 403
+  on this pass, so this report does not claim a fresh full-text retrieval.
+- Rechecked the local EndNote database using a new read-only copy of sdb.eni.
+- Checked the revised scalar convergence formula algebraically against the
+  stated fixed-point model and the repository's previously inspected model.py.
+- Carried forward the earlier code/benchmark assessment. No solver runs, new
+  benchmark reproduction, fresh cover-to-cover review of all papers, or
+  exhaustive new novelty search were performed for this rewrite.
+- Updated this file only. The draft, EndNote library and solver files were
+  not edited.
+
+STATUS OF PREVIOUS SUBSTANTIVE FINDINGS
+
+1. Lines 106–109: Pradnyanata and Colomes (2026) — RESOLVED.
+
+The revised wording now correctly states frequency-domain, linearised potential
+flow, Mindlin–Timoshenko structures, and spring moorings. This accurately
+characterises the publication and avoids implying nonlinear time-domain
+beam–rigid-hull dynamics.
+
+Identity: D. G. Pradnyanata and O. Colomés (2026), “A unified finite element
+formulation for the hydroelastic analysis of moored and hinged floating
+structures using Mindlin-Timoshenko theory”, Journal of Fluids and Structures
+148, 104734. DOI: 10.1016/j.jfluidstructs.2026.104734.
+Primary record:
+https://research.tudelft.nl/en/publications/a-unified-finite-element-formulation-for-the-hydroelastic-analysi-2/
+
+Its record assigns a December 2026 issue. A public publication record is already
+available; do not reject the reference just because the issue date is later
+than this review date. Check final online/publication metadata on import.
+
+2. Lines 65–69: explicit/implicit coupling and subcycling — RESOLVED.
+
+The text now distinguishes lagged/predicted interface data from subiteration
+towards the coupled discrete solution, and correctly allows either approach to
+use subcycling. Lee et al. (2021) is correctly cited for next-step application
+of the mooring force, as confirmed from its publisher abstract in the prior pass.
+https://www.mdpi.com/2227-9717/9/8/1393
+
+3. Lines 123–135: scalar convergence result — RESOLVED.
+
+The assumptions are now stated: an undamped body, constant directional effective
+mass, massless spring, frozen external load and displacement-form Newmark.
+For the relaxed force-lagged map, q = 1 - w(1+s) gives |q| < 1 exactly when
+0 < w < 2/(1+s), for s >= 0. Unrelaxed iteration has q = -s and converges for
+s < 1. At s = 1 it generally oscillates. The text correctly calls this a
+fixed-point convergence restriction and separates nonlinear and fluid coupling.
+
+This is the paper's model-problem result, not a theorem established by the FSI
+citations. No citation needs to be attached merely to make an original derivation
+look sourced. Show the recurrence and derivation in the methods section.
+
+For that section, define m_pin using the actual constraints and force direction.
+For a dynamic beam or several lines, use the interface response and iteration
+operator rather than assuming EA/L is an exact scalar tangent. The OPEN ITEMS
+qualification is appropriate. Newmark beta must be positive for the stated
+implicit displacement formulation.
+
+4. Lines 79–83: interface acceleration methods — RESOLVED.
+
+“Can improve robustness and accelerate convergence” is appropriately qualified.
+The former guarantee and unavoidable-extra-cost implication have been removed.
+Banks et al. (2017) remains a correct counterexample to universal instability
+of partitioned rigid-body FSI schemes, within its analysed model problems.
+https://doi.org/10.1016/j.jcp.2017.01.015
+
+5. Lines 157–159 and 180–188: adapted manipulator — RESOLVED AT INTRODUCTION LEVEL.
+
+“Adapted from” correctly describes the local benchmark. The OPEN ITEMS section
+now identifies the freely evolving crank, inferred start, planar joint mapping
+and independent rigid-link RK4 reference. Those differences still need disclosure
+in the paper's verification section. Neither the reference script nor agreement
+between partitioned and monolithic solutions should be presented as published
+beam data or an analytical solution.
+https://doi.org/10.1016/S0045-7825(99)00363-1
+Local evidence retained from the previous review:
+tutorials/rigidFlexibleManipulator/README.md
+tutorials/rigidFlexibleManipulator/plotComparison.py
+
+OTHER CITATION ASSIGNMENTS
+
+Lines 10–22: motivation — ACCEPTABLE.
+The Carbon Trust wording now describes progression through industry programmes
+rather than claiming that forecasts prove actual commercial deployment. Marino
+(2024), Davidson–Ringwood (2017) and Darling–Schmidt (2024) are appropriately
+placed for their respective broader contexts. Identify the intended Carbon
+Trust 2020 report in the eventual bibliography.
+
+Lines 27–39: mooring models — ACCEPTABLE.
+The conventional quasi-static qualification, possible tension underprediction,
+original MoorDyn constitutive description and later bending extension are sound.
+Chen (2018) supports bending/torsion; Palm (2016) now supports CFD/cable coupling;
+Palm–Eskilsson (2020) supports bending effects on slack/snap response.
+The last attribution was reconfirmed from the publisher's abstract:
+https://www.mdpi.com/2077-1312/8/10/795
+
+Lines 41–55: beam theory and finite-volume history — ACCEPTABLE.
+The references distinguish foundational theory, rotation/discrete strain work,
+Martin–Bihs's geometrically exact CFD application, finite-volume formulation,
+beamFoam software and Taran's preceding mooring/CFD application. Tukovic (2019)
+should appear as a conference contribution, not a journal article. Reissner
+(1972) is the plane theory, while later works cover spatial formulations.
+
+Lines 60–64: fairlead forces and moments — ACCEPTABLE.
+The qualification about independent end couples now distinguishes them from
+lever-arm moments of fairlead forces. Avoid implying that every listed coupling
+actually transmits an end couple; the current conditional wording permits the
+appropriate force-only cases.
+
+Lines 71–88: added mass, iteration, relaxation and co-simulation — ACCEPTABLE.
+The scheme-dependent wording is appropriate. Forster (2007) and Idelsohn (2009)
+support deterioration on reducing dt for particular methods. They should remain
+conceptually distinct from the spring number, which decreases with dt.
+
+A small optional precision edit at lines 84–85: replace “uses the same remedies”
+with “also uses subiterations and dynamic relaxation”. Dunbar (2015) directly
+supports those techniques; it does not need to stand as evidence that all the
+Newton/quasi-Newton methods listed in the preceding sentences were used there.
+This is a scope clarification, not a newly identified false reference.
+https://doi.org/10.1016/j.oceaneng.2015.08.066
+
+Lines 90–109: monolithic FSI, multibody and offshore precedents — ACCEPTABLE.
+The balanced performance statement is consistent with Heil (2008) and Degroote
+(2009). Joint and constrained integrator citations are appropriately assigned.
+The 2026 hydroelastic work is now clearly separated from the time-domain cases.
+
+Lines 114–121 and contributions 1–4 — PLAUSIBLE SCOPE; EVIDENCE STILL REQUIRED.
+The formulation description is consistent with the local architecture examined
+previously. It avoids a universal priority claim and explicitly leaves the fluid
+partitioned. Claims of consistent linearisation, Jacobian verification and time
+integration need the paper's derivations and results. They are not established
+merely by citing beam theory or by this literature review.
+
+CURRENT ENDNOTE STATUS — STILL OUTSTANDING
+
+The newly inspected snapshot still has 75 records in Claude's group and six in
+your group. The draft's OPEN ITEMS are accurate:
+
+- #42 Palm and Eskilsson (2020) exists in the library, is not in Claude's group,
+  and has an empty DOI field. Add 10.3390/jmse8100795.
+- #230 Matthies et al. (2006) exists in your group, but not Claude's group.
+- No Pradnyanata/Mindlin–Timoshenko record was found in the current snapshot.
+  Import the verified 2026 work if it is retained.
+- #72 still combines authors into one malformed line with an institution fragment.
+  Use separate Tuković, De Jaeger, Cardiff and Ivanković entries.
+- #107 still puts Davidson and Ringwood into one author entry. Separate them and
+  complete Energies 10(5), 666, DOI 10.3390/en10050666.
+- #173 still lists “Philip, Cardiff”. Change it to “Cardiff, Philip”.
+
+These are live bibliography issues, even though the manually typed author–year
+citations in introductionDraft.txt read correctly. Fix the library before
+creating the final formatted bibliography. Preserve author diacritics and
+corporate-author parsing. The detailed original metadata checklist is retained
+in the historical original audit below, section 7.
+
+REMAINING MANUSCRIPT WORK, NOT NEW LITERATURE ERRORS
+
+- Include and check a complete generated reference list for all 63 cited works.
+- Demonstrate the promised interface derivative checks and temporal convergence.
+- Disclose the adapted manipulator conditions in the verification section.
+- Compare cost at comparable solution error and well-defined residual tolerances.
+- Establish fluid–body accuracy/convergence before claiming one PIMPLE corrector
+  suffices; wall time cannot establish that.
+- Remove the draft-management header, OPEN ITEMS and layout placeholder before
+  submission; they are useful working notes rather than manuscript content.
+
+CONCLUSION
+
+No further substantial rewrite of the literature discussion is required by this
+review. The main remaining citation work is bibliographic repair and checking
+the final reference list. The contributions remain promises to substantiate in
+the rest of the paper, and the present wording does not prove universal novelty
+or numerical robustness.
+
+
+==============================================================================
+HISTORICAL REVIEWS — SUPERSEDED WORDING AND EARLIER SOURCE AUDITS
+==============================================================================
+
+Fact check of documentation/introductionDraft.txt
+Reviewed: 24 November 2026
+
+VERDICT
+
+The revision resolves the previous major Palm (2016) citation mismatch, correctly
+acknowledges Martin and Bihs (2021), separates beam–body monolithic coupling from
+the partitioned fluid coupling, and gives a more balanced monolithic/partitioned
+comparison. The references are traceable publications. No fabricated new
+reference was identified.
+
+Further changes are needed before submission. The main remaining issues concern
+the characterisation of Pradnyanata and Colomes (2026), coupling terminology,
+overstatements about relaxation, and the claimed published-benchmark comparison.
+
+SCOPE
+
+This report reviews the 170-line version headed “Revised 24 November 2026”. Line
+numbers below refer to that version. The draft itself has not been edited.
+The earlier literatureReviewFactCheck.txt contains the bibliographic appendix
+for the original 60 works. This revision retains those works and adds three:
+Palm and Eskilsson (2020), Banks et al. (2017), and Pradnyanata and Colomes (2026).
+Thus 63 distinct works are cited in the revised manuscript text.
+
+This review carries forward the earlier identity checks and revisits the changed
+claims using primary publication records and accessible papers. It does not
+claim a fresh cover-to-cover reading of all 63 papers. A full formatted reference
+list is absent from the draft, so its eventual generated bibliography cannot yet
+be certified for author parsing, completeness or output-style correctness.
+
+The current EndNote sdb.eni database was inspected through a read-only copy.
+Neither the original EndNote library nor its groups were changed.
+
+REQUIRED OR STRONGLY RECOMMENDED CORRECTIONS
+
+1. Lines 98–101: distinguish the 2026 hydroelastic formulation explicitly.
+
+The cited publication is real:
+D. G. Pradnyanata and O. Colomes (2026), “A unified finite element formulation
+for the hydroelastic analysis of moored and hinged floating structures using
+Mindlin-Timoshenko theory”, Journal of Fluids and Structures 148, 104734.
+https://doi.org/10.1016/j.jfluidstructs.2026.104734
+
+Its institutional record identifies frequency-domain linearised potential flow,
+a Mindlin–Timoshenko structural model, and linear spring moorings. The present
+sentence attaches it to time-domain hull/mooring models without explaining
+those differences. It is related hydroelastic work, not direct evidence of a
+nonlinear time-domain beam-line/rigid-hull monolithic solver.
+
+Replace the end of the paragraph with a separate sentence:
+“Related monolithic hydroelastic work couples linearised potential flow and
+Mindlin–Timoshenko structural models in the frequency domain, with moorings
+represented by linear springs (Pradnyanata and Colomes, 2026).”
+
+Primary institutional source:
+https://research.tudelft.nl/en/publications/a-unified-finite-element-formulation-for-the-hydroelastic-analysi-2/
+
+The record assigns the work to a December 2026 issue. A public record is already
+available; the future issue date alone is not grounds for calling it nonexistent.
+Confirm first-online/version-of-record details when importing the final citation.
+Use the accent in Colomés in the bibliography.
+
+2. Lines 61–62: subcycling does not determine explicit versus implicit coupling.
+
+The number or frequency of data exchanges is not sufficient to classify the
+coupling. A mooring solver can take many internal substeps while the body motion
+is prescribed or extrapolated over a CFD step; the body–mooring coupling remains
+explicit. Conversely, partitioned subiterations can solve a common implicit
+discrete problem if the residuals and interface conditions are converged.
+
+Suggested replacement:
+“Explicit partitioned schemes use lagged or predicted interface data. Strongly
+coupled partitioned schemes iterate to satisfy the coupled discrete equations
+within each time step; either approach may use subcycling.”
+
+This is consistent with the distinction in Felippa et al. (2001), Matthies and
+Steindorf (2003), and Matthies et al. (2006):
+https://doi.org/10.1016/S0045-7825(00)00391-1
+https://doi.org/10.1016/S0045-7949(02)00409-1
+https://doi.org/10.1016/j.cma.2004.11.032
+
+3. Lines 117–118: complete the relaxation condition and remove two overclaims.
+
+For the specified scalar model, define s >= 0, a constant relaxation weight w,
+and the precise fixed-point map. Its error factor is
+
+    q = 1 - w(1+s).
+
+The convergence condition is
+
+    |q| < 1, or 0 < w < 2/(1+s).
+
+The positive lower bound is essential. If w denotes under-relaxation specifically,
+also restrict w to the chosen conventional interval, normally 0 < w <= 1.
+
+“At the cost of further iterations” is not universally true. For this scalar
+linear map, w = 1/(1+s) gives q = 0, eliminating the fixed-point error in one
+iteration. Poorly chosen relaxation can increase cost; appropriately chosen
+relaxation can accelerate convergence or make it possible at all.
+
+“The monolithic solve does not need relaxation” is too general. An exact direct
+solve of the linear model needs no partitioned relaxation. A nonlinear Newton
+method may still need damping or a line search, and fluid–body relaxation is a
+different question. The implementation also contains optional U field relaxation
+in updateSolutionVariables(); this is distinct from interface relaxation.
+
+Suggested replacement:
+“For the scalar linear model, the unrelaxed iteration converges for s < 1.
+With constant relaxation weight w its convergence condition becomes
+0 < w < 2/(1+s). The monolithic linear solve avoids this fixed-point convergence
+restriction. Nonlinear convergence and coupling to the flow are assessed
+separately.”
+
+Define beta, dt, k and m_pin on first appearance. State the assumptions in the
+analysis: undamped body response, massless spring, constant directional effective
+mass, and external loads frozen during the coupling iteration. Damping and
+dynamic line inertia alter the effective interface response. The repository's
+documentation/source/model.py uses the same q, including a relaxation weight.
+
+For context, Joosten et al. (2009) discusses iteration/integration/relaxation:
+https://doi.org/10.1002/nme.2503
+
+4. Lines 74–76: convergence is not guaranteed, nor is total cost necessarily higher.
+
+“Restore convergence at extra cost” reads as a guarantee applying to all listed
+methods and implies an unavoidable increase in total computational cost.
+Relaxation and Newton-type interface methods have assumptions and may fail.
+They also often reduce the total cost compared with an inefficient fixed-point
+iteration. Local Newton convergence is not a global robustness guarantee.
+
+Use:
+“Relaxation and Newton or quasi-Newton interface methods can improve robustness
+and accelerate convergence, with performance depending on the coupling and
+implementation.”
+
+The cited references are appropriate after this qualification. The existing
+sentence at lines 87–88 correctly describes comparative efficiency as dependent
+on the problem and solver. Keep that balanced treatment.
+
+5. Lines 140–142: the published-benchmark claim needs an explicit qualification.
+
+Ibrahimbegovic and Mamouri (2000) is a valid and closely relevant reference:
+“On rigid components and joint constraints in nonlinear dynamics of flexible
+multibody systems employing 3D geometrically exact beam model”, CMAME 188(4),
+805–831, DOI 10.1016/S0045-7825(99)00363-1.
+
+However, the repository's tutorials/rigidFlexibleManipulator/README.md describes
+an adapted problem rather than an identical reproduction:
+- The paper is described there as prescribing a constant crank speed; the
+  implemented crank evolves freely from an initial angular velocity.
+- The initial link spin is inferred to obtain a drift-free response rather than
+  established from the published initial data.
+- The spherical pin is restricted to a planar motion to represent a revolute
+  connection in that particular case.
+- The local comparison script integrates a separate rigid-link ODE using RK4.
+  It is not a digitised reference dataset from the published beam simulation,
+  and it is not an analytical solution.
+
+These observations establish what the local setup does; they do not independently
+validate every interpretation of the source paper stated in the README. Matching
+a plot after choosing initial conditions cannot establish exact reproduction.
+
+Until that comparison is resolved, use:
+“Verification against analytical solutions and a rigid–flexible manipulator
+problem adapted from Ibrahimbegovic and Mamouri (2000), followed by application
+to moored floating bodies in waves.”
+
+The numerical results may remain useful. Disclose the model differences and
+separate comparisons with analytical solutions, the RK4 rigid-link reference,
+published numerical data and converged partitioned results. Agreement between
+two implementations of the same formulation is a consistency check, not an
+independent validation of that formulation.
+
+Source for bibliographic identity and the joint/rigid-component scope:
+https://doi.org/10.1016/S0045-7825(99)00363-1
+Local evidence:
+tutorials/rigidFlexibleManipulator/README.md
+tutorials/rigidFlexibleManipulator/plotComparison.py (reference() function)
+
+PASSAGES NOW SUPPORTED, WITH MINOR QUALIFICATIONS
+
+Lines 15–17 and 35–36: Palm and Eskilsson (2020).
+Correct attribution. This is a direct bending/slack/snap study. Do not extrapolate
+its magnitude of bending influence to every chain or mooring configuration.
+Full citation: Johannes Palm and Claes Eskilsson (2020), “Influence of Bending
+Stiffness on Snap Loads in Marine Cables: A Study Using a High-Order Discontinuous
+Galerkin Method”, Journal of Marine Science and Engineering 8(10), 795.
+https://www.mdpi.com/2077-1312/8/10/795
+
+Lines 25–28: conventional quasi-static models.
+The revised qualification is appropriate. Oppenheim and Wilson is the 1982
+static multi-segment line paper; Masciola is the 2013 implementation paper. Hall
+et al. (2014) supports possible dynamic-tension underprediction. Do not confuse
+these with other papers by the same authors in those years.
+
+Lines 30–32: original MoorDyn and later bending extension.
+Supported. Lee et al. (2021), section 2, also explicitly states that compression
+forces are neglected in its tension calculation and that internal damping is
+axial. A more precise phrase is “its original constitutive model includes axial
+tension and damping but neglects bending and torsional stiffness.” This avoids
+suggesting the entire force vector is axial: external hydrodynamic loads are not.
+https://www.mdpi.com/2227-9717/9/8/1393
+https://doi.org/10.1016/j.oceaneng.2015.05.035
+https://doi.org/10.1115/IOWTC2021-3565
+
+Lines 33–36: Chen (2018), Palm (2016), Palm–Eskilsson (2020).
+The earlier misattribution has been corrected. Chen's abstract explicitly
+includes bending and torsional stiffness. Palm (2016) now correctly supports
+high-order cable/CFD coupling, without being assigned bending capability.
+https://doi.org/10.1016/j.oceaneng.2018.05.001
+https://doi.org/10.1016/j.ijome.2016.05.003
+
+Lines 38–44: beam theory and rotation/discrete-strain history.
+Appropriate citations and improved wording. Reissner (1972) is a plane theory;
+the later citations cover spatial formulations. The paragraph no longer calls
+this the “most general” slender-body description. Newmark and incremental
+rotation vectors remain established ingredients, not independent inventions.
+
+Lines 45–52: geometrically exact mooring/CFD and finite-volume development.
+Appropriate. Martin and Bihs uses a quaternion-based geometrically exact rod
+with finite differences, and Taran et al. establishes the preceding OpenFOAM
+finite-volume beam/mooring application. Tukovic (2019) is a conference
+contribution; Bali (2022) is the journal formulation; Bali (2025) is the
+beamFoam software paper. Keep these different roles clear.
+https://www.mdpi.com/2077-1312/9/5/486
+https://doi.org/10.1002/nme.6994
+https://journal.openfoam.com/index.php/ofj/article/view/170
+https://doi.org/10.1016/j.apor.2025.104845
+
+Lines 57–60: force/moment exchange.
+The references support common partitioned fairlead coupling. “Line forces and
+moments” is ambiguous. A tension-only line pinned to the body transmits a force
+and produces a resultant moment about the body centre through its lever arm;
+it does not transmit an independent end couple. Say “fairlead forces and their
+resultant moments on the body, with end couples where the line model and
+connection transmit them.”
+https://link.springer.com/article/10.1007/s40722-022-00263-w
+
+Lines 62–64: Lee et al. (2021) timing.
+Confirmed directly in the publisher's abstract and coupling description: mooring
+forces/moments calculated in a step act on the platform in the next step.
+This particular attribution can remain.
+https://www.mdpi.com/2227-9717/9/8/1393
+
+Lines 68–73: added mass, small time steps and iteration failure.
+The qualification “conventional sequentially staggered” is appropriate. Forster
+et al. (2007) is direct evidence for the time-step observation. Idelsohn et al.
+(2009), section 6.1, Table III, also reports deterioration/nonconvergence on time-
+step reduction for its unstabilised cases. Retain the scheme-dependent wording;
+these papers do not prove the spring-stiffness threshold in section 1.3.
+https://doi.org/10.1016/j.cma.2006.09.002
+https://doi.org/10.1002/nme.2659
+Accessible author/paper source:
+https://www.scipedia.com/wd/images/0/08/Draft_Samper_852145812_9324_Idelsohn_et_al-2009-International_Journal_for_Numerical_Methods_in_Engineering.pdf
+
+Lines 76–77: Banks et al. (2017).
+Confirmed and correctly used as a counterexample to universal partitioned
+instability. Full citation: J. W. Banks, W. D. Henshaw, D. W. Schwendeman and
+Q. Tang, “A stable partitioned FSI algorithm for rigid bodies and incompressible
+flow. Part I: Model problem analysis”, Journal of Computational Physics 343,
+432–468 (2017), DOI 10.1016/j.jcp.2017.01.015. It analyses model problems; avoid
+turning that into an unconditional claim for arbitrary 3D geometries.
+https://www.sciencedirect.com/science/article/pii/S0021999117300256
+
+Lines 78–97: FSI remedies, co-simulation, multibody constraints and integration.
+The citation assignments are reasonable following correction 4. Betsch and
+Leyendecker (2006) is now attached to constrained multibody energy-consistent
+integration, which is more accurate than using it as direct flexible-beam evidence.
+Ibrahimbegovic–Mamouri (2000) and Jelenic–Crisfield (2001) are the direct joint
+precedents. Bruls–Cardona (2010) supports Lie-group integrators, not an automatic
+identification of your incremental rotation scheme with their method.
+
+Lines 106–110 and contributions 1–3.
+The stated coupling scope matches the local rigidBodyEnd/BlockEigen architecture.
+Force and moment balance terminology is corrected. Spherical versus welded
+connections agrees with the force-only pin and force-plus-couple welded code
+paths. The revised Jacobian contribution no longer asserts that action–reaction
+itself causes non-symmetry. Derivative accuracy and temporal consistency still
+need the paper's derivation and numerical evidence; reading the code is not
+proof of all promised numerical properties.
+
+Lines 9–12: deployment context.
+The industry reports are real. “Floating wind is the clearest case” is an
+unsupported comparative judgement and can simply be dropped. Forecasts in a
+2020 report should not be presented as measured deployment in 2026. The cautious
+“towards commercial deployment” framing is acceptable for introductory context.
+
+ENDNOTE STATUS AND BIBLIOGRAPHY CHECKS
+
+The new read-only snapshot still shows:
+- Claude group: 75 records; your group: six records.
+- Palm and Eskilsson (2020), #42, is present in the library but absent from
+  Claude's group; its DOI field is empty. Add 10.3390/jmse8100795.
+- Matthies et al. (2006), #230, is present in your group and absent from Claude's.
+- Banks et al. (2017), #208, has the correct four authors and DOI.
+- No record matching Pradnyanata, Colomes or the Mindlin title was found in this
+  library snapshot. The draft's import task is therefore still current.
+- The malformed author fields in #72 and #107 and reversed final author in
+  #173 remain unrepaired. The corrections in the first report still apply.
+
+For the final bibliography:
+- Use separate author entries, preserving accents in Tukovic, Jelenic, Geradin,
+  Demirdzic, Forster, Kuttler, Kubler, Gunther, Bruls and Colomes where applicable.
+- Use the correct diacritics in the final output: Tuković, Jelenić, Géradin,
+  Demirdžić, Förster, Küttler, Kübler, Günther, Brüls, Colomés.
+- Distinguish Ibrahimbegovic–Mamouri (2000) from their separate 2002 paper.
+- Retain Low–Langley (2006) and Hall et al. (2014) issue years despite different
+  dates in DOI strings or online-publication metadata.
+- Resolve which Carbon Trust 2020 report is cited. If both 2020 reports are used,
+  assign the style's a/b suffixes consistently and use a corporate-author entry.
+- Merge duplicates only while preserving attachments, citation links and groups.
+  No such merges have been performed in this review.
+
+EDITORIAL RECOMMENDATION
+
+The introduction now describes the scope accurately but could state more clearly
+what remains missing after Taran et al. (2025). Add a short, qualified transition:
+
+“Building on the finite-volume mooring framework of Taran et al. (2025), this
+work treats the beam and rigid body in a common Newton system. The focus is the
+consistent interface linearisation and its effect on convergence when line
+stiffness makes force-lagged fixed-point coupling difficult.”
+
+Support the last point with the actual comparison and avoid an unrestricted
+first-of-its-kind assertion. A new universal priority search is not needed to
+make this modest statement, but would be required before adding a broad novelty
+claim. MoorDyn, OrcaFlex and other methods can be discussed in a comparison
+table if the manuscript later claims superiority over those implementations.
+
+The OPEN ITEMS note about a single PIMPLE outer corrector should also change:
+wall-time measurements alone cannot establish sufficiency. First establish
+fluid–body coupling convergence and solution accuracy, then compare cost.
+
+Use equal residual definitions/scaling and comparable errors for cost studies;
+the same numeric tolerance in different norms is not necessarily equal accuracy.
+
+RECOMMENDED DISPOSITION
+
+Keep the revised literature structure. Correct items 1–5 above, clarify the
+force/moment wording, complete the EndNote repairs, and disclose the manipulator
+adaptations. The existing cited literature does not require wholesale replacement.
+
+
+==============================================================================
+EARLIER AUDIT OF THE ORIGINAL DRAFT — RETAINED FOR REFERENCE
+==============================================================================
+
+Review of the supplied beamFoam introduction
+Review date: 24 November 2026
+
+SCOPE AND EVIDENCE
+
+I inspected read-only snapshots of the local EndNote library, including the
+current sdb.eni database. The older .enl file alone does not contain the two
+recent groups. The snapshot contains 75 records in “Monolithic Solver References
+Claude” and six in “Monolithic Solver References”. Record numbers below refer
+to that snapshot. The original library was not changed.
+
+The supplied introduction cites 60 distinct works. This review distinguishes
+the identity of a publication from whether it supports the particular claim.
+Publisher pages, author/institutional repositories, accessible papers and official
+software documentation were consulted. This is not a cover-to-cover review of
+every paper in either group. Some assessments necessarily use abstracts or
+bibliographic records; an unqualified novelty certificate is not possible.
+
+OVERALL ASSESSMENT
+
+The main references are identifiable publications, rather than an obviously
+fabricated bibliography. However, the introduction is not ready to use unchanged.
+The most serious problems are an incorrect attribution of bending capability to
+Palm et al. (2016), overly broad novelty language, and an insufficiently qualified
+partitioned convergence claim. There are also genuine EndNote metadata errors.
+
+1. DEFINITE CLAIM/CITATION CORRECTION: PALM ET AL. (2016)
+
+The sentence grouping Chen et al. (2018), Palm et al. (2016), and Huang et al.
+(2022) as models that include “bending and torsion more directly” is unsafe.
+Palm et al. explicitly state that their MooDy model has no bending stiffness
+(discussion of low-tension numerical noise, published p. 96 / PDF p. 14).
+Thus that citation cannot support the sentence as written.
+
+Chen et al. (2018) explicitly describes bending and torsional stiffness in its
+abstract. Huang et al. (2022) supports CFD–FEM mooring coupling; do not attribute
+specific torsional degrees of freedom to it without checking its equations.
+
+Suggested replacement:
+“Dynamic cable formulations have also been developed using finite differences
+and finite elements. Chen et al. (2018) included bending and torsional stiffness
+in a finite-difference model. Palm et al. (2016) coupled a high-order finite-
+element cable model to CFD, while Palm and Eskilsson (2020) subsequently studied
+bending effects on snap loads using a discontinuous Galerkin formulation.”
+
+Sources:
+Palm et al. (2016): https://doi.org/10.1016/j.ijome.2016.05.003
+Accessible paper: https://publications.lib.chalmers.se/records/fulltext/236871/local_236871.pdf
+Chen et al. (2018): https://doi.org/10.1016/j.oceaneng.2018.05.001
+Palm and Eskilsson (2020): https://doi.org/10.3390/jmse8100795
+
+2. THE NOVELTY CLAIM MUST IDENTIFY THE ACTUAL COUPLED UNKNOWN SET
+
+“None of these ideas has yet been carried over to CFD of moored floating bodies
+with geometrically exact lines” is too broad. Martin and Bihs (2021) already
+implemented a geometrically exact Cosserat rod with bending, shear and torsion,
+using finite differences and explicit integration, and coupled it to REEF3D's
+two-phase CFD wave tank. Taran et al. (2025) already provides a finite-volume
+Simo–Reissner mooring model coupled to OpenFOAM.
+
+Sources:
+https://www.mdpi.com/2077-1312/9/5/486
+https://doi.org/10.1016/j.apor.2025.104845
+
+The defensible candidate contribution is the simultaneous Newton solution of
+the finite-volume beam and rigid-body equations, with attachment compatibility
+eliminated and the interface derivatives included. The fact that both solvers
+use OpenFOAM or finite volumes does not itself make the coupling monolithic.
+
+“Monolithic beam–body formulations ... exist only in finite element multibody
+codes with simplified hydrodynamics” should be deleted. “Only” is not established,
+and hydrodynamics is not an intrinsic restriction of a beam–body formulation.
+MoorDyn v2 has six-DOF body objects and integrates an internal system containing
+bodies and lines. Its implicit schemes use relaxed internal iterations, so this
+does not establish equivalence to your assembled Newton scheme. OrcaFlex also
+has an implicit system solution using generalised-alpha integration. Neither
+is evidence for the specific finite-volume Simo–Reissner/CFD contribution, but
+both invalidate an unrestricted claim that existing tools always advance body
+and line states separately.
+
+Official sources:
+https://moordyn.readthedocs.io/en/master/tschemes.html
+https://moordyn.readthedocs.io/en/master/structure.html
+https://www.orcina.com/webhelp/OrcaFlex/Content/html/Dynamicanalysis,Timedomainsolution.htm
+
+Searches also surfaced a 2026 monolithic potential-flow/Mindlin–Timoshenko
+hydroelastic formulation (Pradnyanata and Colomes, DOI below). Its linear spring
+moorings and frequency-domain setting differ from your problem. A publisher's
+future issue date should not be confused with first online availability. This
+is a related-work lead, not proof that your specific method has been published.
+https://doi.org/10.1016/j.jfluidstructs.2026.104734
+
+Another search lead is CableDyn's public documentation, which describes implicit
+line/body treatment. Its provenance, release chronology, and beam assumptions
+need examination before making any priority comparison. It is not a verified
+equivalent of your finite-volume geometrically exact beam method:
+https://cabledyn.readthedocs.io/en/latest/options.html
+
+Suggested gap paragraph:
+“Geometrically exact mooring models have already been coupled to viscous-flow
+solvers (Martin and Bihs, 2021; Taran et al., 2025), while coupled beam–rigid-body
+formulations are established in flexible multibody dynamics (Ibrahimbegovic and
+Mamouri, 2000). The present work develops a monolithic Newton formulation of the
+finite-volume beam–rigid-body subsystem within that CFD setting. Attachment
+compatibility is eliminated, and the beam and body residuals and their coupling
+derivatives are assembled into a common system. The fluid remains coupled through
+the outer CFD iteration.”
+
+This states the work's scope without pretending that a negative literature
+search establishes universal priority. If a first-of-its-kind sentence is used
+later, make every qualifier explicit and update the search at submission.
+
+3. THE STABILITY NUMBER IS AN ITERATION RESULT WITH SPECIFIC ASSUMPTIONS
+
+For a scalar, undamped body–spring problem with a massless spring of stiffness
+k, constant effective mass m_pin, fixed external load during the coupling loop,
+and Newmark in displacement form, a force-lagged fixed-point iteration has
+
+    x^(j+1) = x_pred + beta dt^2 (F - k x^j) / m_pin.
+
+Subtracting its fixed point gives
+
+    e^(j+1) = -s e^j,          s = beta dt^2 k / m_pin.
+
+Therefore unrelaxed iteration converges for s < 1 and diverges for s > 1.
+At s = 1 it generally oscillates rather than converging. This is an exact
+threshold for this model, not an empirical “approximately greater than one”.
+It is convergence of subiterations inside a time step; the spectral radius of
+the full time-stepping amplification matrix is a separate question.
+
+For constant relaxation w applied to this fixed-point map,
+
+    e^(j+1) = [1 - w(1+s)] e^j,
+    convergence requires 0 < w < 2/(1+s), for s >= 0.
+
+Thus partitioned iteration does not universally fail at s = 1: relaxation,
+interface Newton methods, or quasi-Newton methods change its convergence.
+The repository's documentation/source/model.py also explicitly includes w.
+Do not claim to remove a fundamental limit of every partitioned method.
+
+For an unconstrained rigid body with mass m, spatial inertia J about its centre
+of mass, arm r from that centre to the joint, and force direction n, the local
+directional inverse effective mass is
+
+    1/m_pin = 1/m + (r cross n)^T J^-1 (r cross n),  |n| = 1.
+
+The planar form 1/m_pin = 1/m + a^2/J follows when a is the perpendicular lever
+arm. Motion constraints change the mobility. In a nonlinear, multiple-line,
+dynamic beam problem, use the actual interface response/tangent and the spectral
+radius of the iteration operator; EA/L and a single m_pin need not describe it.
+
+The monolithic linear solve avoids this particular fixed-point iteration. That
+does not prove unconditional convergence of nonlinear Newton iterations or
+unconditional stability of the whole CFD model.
+
+The FSI added-mass papers are appropriate conceptual background, not a proof of
+this body–spring result. The spring number decreases with dt, whereas classical
+incompressible added-mass instability can persist or worsen as dt decreases.
+Keep the two mechanisms distinct.
+
+Sources for the relevant prior frameworks:
+https://doi.org/10.1002/nme.2503
+https://doi.org/10.1023/A:1009810318420
+https://doi.org/10.1023/A:1021909032551
+https://doi.org/10.1115/1.4028503
+https://doi.org/10.1016/j.cma.2004.12.005
+https://doi.org/10.1016/j.cma.2006.09.002
+
+MoorDyn's time-scheme documentation itself discusses convergence of internal
+relaxed implicit iterations using a spring example. That is another reason to
+avoid claiming that this general type of stability issue has not been analysed.
+https://moordyn.readthedocs.io/en/master/tschemes.html
+
+4. ACTION–REACTION DOES NOT EXPLAIN NON-SYMMETRY BY ITSELF
+
+Contribution 3 currently implies that opposite interface forces explain why the
+Jacobian is non-symmetric. This is not generally true. For example, a conservative
+spring between two scalar coordinates has potential k(x-y)^2/2 and symmetric
+tangent k[[1,-1],[-1,1]], while satisfying action–reaction exactly.
+
+Show non-symmetry from the actual residual definitions, row scaling, finite-volume
+discretisation, rotation coordinates and dynamic terms. A geometric tangent can
+be non-symmetric away from equilibrium even in a conservative formulation;
+Simo and Vu-Quoc (1986) discuss recovery of symmetry at conservative equilibrium.
+https://doi.org/10.1016/0045-7825(86)90079-4
+
+Suggested contribution:
+“A derivation of the coupled Jacobian, including the derivatives of attachment
+kinematics and transmitted forces and moments, with an interpretation of its
+block structure and the sources of non-symmetry in the present formulation.”
+
+5. KEEP FLUID–BODY COUPLING SEPARATE FROM BEAM–BODY COUPLING
+
+The local rigidBodyEnd implementation includes translational force residuals and
+rotational moment residuals. “Rigid-body residuals are written in force units”
+is dimensionally imprecise: say “unscaled force and moment balance residuals”,
+unless rotational rows are explicitly divided by a reference length.
+
+The beam and rigid body may be monolithic while the flow remains partitioned.
+The repository's own paperOutline.txt, section 6, and monolithicCouplingPlan.html,
+limitation section, make that distinction. Do not infer removal of hydrodynamic
+added-mass instability, or sufficient convergence with a single PIMPLE outer
+corrector, from the beam–body result.
+
+Newmark-beta displacement form and incremental rotation vectors are established
+techniques, not independent inventions. Describe their consistent incorporation
+in the new coupling. An exponential-map orientation update alone does not prove
+that the scheme is a Lie-group Newmark/generalised-alpha method or that it
+preserves energy and momentum. Three-dimensional rotational accuracy requires
+its own derivation and tests.
+
+6. OTHER SENTENCE-LEVEL REVISIONS
+
+Opening paragraph:
+- “In every case ... mooring lines” is too universal; use “For moored floating
+  systems ...”. Station-keeping configurations and response sensitivity vary.
+- “govern ... as much as” is rhetorical and unsupported. Say moorings influence
+  station keeping, motions and loads.
+- Slack/snap behaviour does not make bending, torsion and compression significant
+  in every mooring. Bending can matter during slack events; torsion depends on
+  construction and end restraints. Chains and tension-only cables should not
+  be represented as compression-carrying beams without a modelling argument.
+  Palm and Eskilsson (2020) is a more direct bending/slack reference than Hall
+  et al. (2014).
+
+Mooring models:
+- Conventional quasi-static catenary models neglect line inertia and usually
+  dynamic hydrodynamic loading. “All quasi-static models ignore drag” is too
+  broad: static current loading and equivalent corrections can be included.
+- Say quasi-static models “can underpredict dynamic tension” rather than that
+  they always misrepresent it. Hall et al. (2014) concerns model fidelity across
+  floating wind configurations, not universal failure.
+- MoorDyn's original tension-only formulation and later bending extension are
+  correctly distinguished. Identify the version: official docs distinguish
+  MoorDyn-C and MoorDyn-F capabilities.
+- Replace “The most general description” with “A geometrically exact,
+  shear-deformable description”. Simo–Reissner theory is a reduced beam theory
+  with section/constitutive assumptions, not the most general slender-body model.
+- Crisfield and Jelenic (1999) is more precisely about objective discrete strain
+  measures and finite-element implementation than simply “objective
+  interpolation of rotations”.
+
+Coupling discussion:
+- “Almost always” can be softened to “commonly”. Eskilsson and Palm (2022) is a
+  direct source for force/position exchange at fairleads.
+- State that the exchanged values depend on whether coupling is explicit,
+  subcycled, or iterated. Separate software modules can still solve a fully
+  implicit coupled problem to convergence.
+- Subiterations alone do not guarantee stability; unrelaxed block Gauss–Seidel
+  may diverge. Explain relaxation or interface acceleration.
+- The added-mass paragraph must be restricted to the relevant conventional
+  staggered schemes, not all partitioned algorithms. Your library already has
+  Banks et al. (2017), which is a useful counterexample for rigid bodies.
+- “The floating-body literature seldom analyses” is an unquantified negative
+  claim. Replace it with a statement of the analysis this paper undertakes.
+
+Monolithic cost:
+- Heil et al. (2008) supports the possibility of efficient monolithic methods.
+- Degroote et al. (2009) is not a universal monolithic-superiority citation. Its
+  reported partitioned/monolithic runtime ratio spans roughly 0.5 to 4 in its
+  tested problems. Discuss the method, problem, solver and preconditioner
+  dependence. Avoid transferring those speed ratios to beamFoam.
+  https://backoffice.biblio.ugent.be/download/533365/533369
+
+Multibody precedents:
+- Ibrahimbegovic and Mamouri (2000) is the closest listed beam–rigid-body/joint
+  precedent. Do not confuse it with their different 2002 time-integration paper.
+- Jelenic and Crisfield (2001) explicitly extends a master–slave joint treatment
+  to dynamics; joint elimination itself cannot be sold as a generally new idea.
+- Betsch and Leyendecker (2006), Part II, focuses on constrained rigid multibody
+  systems and reduction/elimination of constraint forces. It is useful context,
+  but not a direct demonstration of this finite-volume flexible-beam coupling.
+- Offshore “coupled analysis” does not automatically mean one assembled Newton
+  system. Verify the actual solution strategy before assigning that label to
+  Kreuzer and Wilke, Low and Langley, or Tahar and Kim.
+
+7. ENDNOTE REPAIR CHECKLIST
+
+These are suggested repairs, not edits made to the library.
+
+- #72: author field is one malformed line including “SA, N.B.”. Replace with
+  separate author entries: Tukovic, Zeljko; De Jaeger, Peter; Cardiff, Philip;
+  Ivankovic, Alojz (retain diacritics). This is a 2019 ECCOMAS MSF conference
+  contribution, not a full journal paper. The Croatian research record verifies
+  the authors: https://www.croris.hr/dogadanja/dogadanje/61201
+- #107: replace the single author entry with “Davidson, Josh” and “Ringwood,
+  John V.” on separate lines. Add Energies 10(5), 666, and DOI
+  10.3390/en10050666. https://www.mdpi.com/1996-1073/10/5/666
+- #173: change final author “Philip, Cardiff” to “Cardiff, Philip”. The journal's
+  citation export is itself imperfect; its author list and PDF identify him.
+  Year 2025, volume 5, pp. 180–210, DOI 10.51560/ofj.v5.170 are correct.
+  https://journal.openfoam.com/index.php/ofj/article/view/170
+- #24: add DOI 10.1002/we.1669. Issue year 2014 is correct even though online
+  publication occurred in 2013.
+- #46: add Energies 17(19), 4836, DOI 10.3390/en17194836.
+- #62: add DOI 10.3390/jmse9050486. The publisher lists TWO authors, Martin and
+  Bihs; do not copy aggregator lists that incorrectly append guest editors.
+- #191/#196/#199: use a corporate-author entry such as “Carbon Trust,” in
+  EndNote. #191 and #199 are distinct 2020 reports. If both enter the final
+  bibliography, allow the citation style to assign 2020a/2020b consistently.
+  The draft's intended 2020 source appears to be #191, the Phase II report.
+- #238: retain 2006 as the journal issue year. The DOI contains 2007, which is
+  not a reason to “correct” the citation year. Publisher: AOR 28(6), 371–385.
+- #44: publisher page gives 279–296; use that endpoint if the local record or
+  a secondary source gives 279–297.
+- #225 (not cited in the supplied draft): “Jeleni, G.” should be “Jelenic, G.”
+  with the appropriate diacritic, G. Jelenić. Check imported name encodings.
+- Duplicate records across groups: #215/#228 (Joosten 2009), #217/#229
+  (Matthies–Steindorf 2003), #231/#241 (Ibrahimbegovic–Mamouri 2000).
+  #205 is one shared record in both groups, not a duplicate pair. Preserve
+  attachments and group membership if duplicates are later merged.
+- Normalise DOI fields to DOI identifiers, rather than a mixture of bare DOI
+  strings and https://doi.org/ URLs, if the chosen output style requires it.
+
+8. SUGGESTED CONTRIBUTION LIST
+
+1. A monolithic Newton formulation of a cell-centred finite-volume geometrically
+   exact beam and a rigid body, using force and moment balance residuals and
+   consistent displacement-based time integration.
+2. Kinematic elimination of the attachment variables for the specified released
+   and welded connections, including derivatives with respect to body rotation.
+3. Derivation and verification of the interface Jacobian blocks and their
+   action–reaction consistency. Attribute non-symmetry to the actual formulation.
+4. Analysis of the convergence of a specified force-lagged partitioned algorithm,
+   including relaxation, and comparison with the monolithic solve.
+5. Verification against analytical solutions and published multibody numerical
+   benchmarks, followed by validation/application for moored bodies in waves.
+
+Define “pinned”: a three-dimensional connection releasing every transmitted
+couple is a spherical/ball joint, whereas a revolute joint releases one rotational
+degree of freedom. State exactly which connection the implementation represents.
+
+Analytical verification and comparison with another numerical solution are
+different evidence. An Ibrahimbegovic–Mamouri benchmark is not automatically
+an analytical solution. Match geometry, joint releases, inertia, loading,
+constitutive assumptions and time integration before quoting agreement.
+
+For a numerical-methods submission, consistent interface linearisation,
+nonlinear/temporal convergence, conservation diagnostics, and cost comparisons
+at equal error and coupling tolerance will substantiate the contribution more
+strongly than listing residual units or Newmark as standalone novelties.
+
+The following reference-by-reference appendix is keyed to the exact draft.
+
+
+REFERENCE-BY-REFERENCE APPENDIX: ALL 60 WORKS CITED IN THE DRAFT
+
+“Identified” concerns bibliographic identity and stated relevance. It does not
+mean every equation or benchmark in the full paper has been independently verified.
+For several older works the identity is clear while detailed claim support remains
+conditional, as indicated below. Bibliographic details reproduce local records
+except for the specific corrections listed in the main report.
+
+1. EndNote #191: Carbon Trust (2020).
+Floating Wind Joint Industry Programme: Phase II summary report.
+, , .
+Assessment: Identified industry report, July 2020. Suitable for commercialisation context; forecasts are not evidence that later deployment actually occurred. Resolve which 2020 report is cited.
+Source: https://www.carbontrust.com/sites/default/files/documents/resource/public/FWJIP_Phase_2_Summary_Report_0.pdf
+
+2. EndNote #196: Carbon Trust (2025).
+Floating Wind JIP Stage 3 Phase I Summary report.
+, , .
+Assessment: Identified 2025 industry report. Suitable for technology/commercialisation context. Reference the actual report and distinguish projections from operating projects.
+Source: https://www.carbontrust.com/our-work-and-impact/impact-stories/floating-wind-jip/floating-wind-jip-stage-3-phase-1
+
+3. EndNote #25: Marino, Enzo; Gkantou, Michaela; Malekjafarian, Abdollah; Bali, Seevani; Baniotopoulos, Charalampos; van Beeck, Jeroen; Borg, Ruben Paul; Bruschi, Niccoló; Cardiff, Philip; Chatzi, Eleni; Čudina, Ivan; Dinu, Florea; Efthymiou, Evangelos; Ferri, Giulio; Gervásio, Helena; Heng, Junlin; Jiang, Zhiyu; Lenci, Stefano; Lukačević, Ivan; Manuel, Lance; Meyer, Angela; Méndez-Morales, Mariela; Osmanović, Adnan; Pakrashi, Vikram; Pandit, Amiya; Rega, Giuseppe; Skejić, Davor; Tesch, Luana; Ungureanu, Viorel; Uzunović, Tarik; Verma, Amrit Shankar (2024).
+Offshore renewable energies: A review towards Floating Modular Energy Islands—Monitoring, Loads, Modelling and Control.
+Ocean Engineering, 313, 119251.
+Assessment: Identified 2024 review, Ocean Engineering 313, 119251. Appropriate for floating modular energy islands and broader offshore energy motivation.
+Source: https://doi.org/10.1016/j.oceaneng.2024.119251
+
+4. EndNote #107: Josh Davidson, John V. Ringwood (2017).
+Mathematical Modelling of Mooring Systems for Wave Energy Converters—A Review.
+, , .
+Assessment: Identified 2017 review, Energies 10(5), 666. Appropriate mooring overview; repair malformed author and missing journal/DOI fields.
+Source: https://doi.org/10.3390/en10050666
+
+5. EndNote #24: Hall, Matthew; Buckham, Brad; Crawford, Curran (2014).
+Evaluating the importance of mooring line model fidelity in floating offshore wind turbine simulations.
+Wind energy, 17(12), 1835-1853.
+Assessment: Identified Wind Energy paper, 17, 1835–1853 (issue year 2014). Appropriate dynamic-versus-quasi-static fidelity evidence; qualify applicability. Add DOI.
+Source: https://doi.org/10.1002/we.1669
+
+6. EndNote #46: Darling, Hannah; Schmidt, David P. (2024).
+The Role of Fully Coupled Computational Fluid Dynamics for Floating Wind Applications: A Review.
+Energies, 17(19), 4836.
+Assessment: Identified 2024 review, Energies 17(19), 4836. Appropriate CFD motivation. “Fully coupled” in this title must not be read as “one monolithic Newton system”.
+Source: https://doi.org/10.3390/en17194836
+
+7. EndNote #27: Oppenheim, B.W.; Wilson, P.A. (1982).
+Static 2-D solution of a mooring line of arbitrary composition in the vertical and horizontal operating modes.
+International Shipbuilding Progress, 29(334), 142-153.
+Assessment: Identified 1982 static multicomponent line paper, ISP 29(334), 142–153. Appropriate. Do not confuse with the different Oppenheim–Wilson 1982 polynomial-approximation paper.
+Source: https://doi.org/10.3233/isp-1982-2933401
+
+8. EndNote #34: Masciola, Marco; Jonkman, Jason; Robertson, Amy (2013).
+Implementation of a multisegmented, quasi-static cable model.
+ISOPE International Ocean and Polar Engineering Conference, , ISOPE-I-13-127.
+Assessment: Identified 2013 ISOPE conference contribution. Appropriate MAP multisegmented quasi-static formulation; not the separate Masciola et al. paper on dynamic wind-turbine mooring fidelity.
+Source: https://cim.mcgill.ca/~mmascio1/ISOPE2013-TPC-0646.pdf
+
+9. EndNote #36: Hall, Matthew; Goupee, Andrew (2015).
+Validation of a lumped-mass mooring line model with DeepCwind semisubmersible model test data.
+Ocean Engineering, 104, 590-603.
+Assessment: Identified Ocean Engineering 104, 590–603 (2015). Appropriate original lumped-mass MoorDyn validation reference.
+Source: https://doi.org/10.1016/j.oceaneng.2015.05.035
+
+10. EndNote #45: Hall, Matthew; Sirnivas, Senu; Yu, Yi-Hsiang (2021).
+Implementation and Verification of Cable Bending Stiffness in MoorDyn.
+ASME 2021 3rd International Offshore Wind Technical Conference, ASME 2021 3rd International Offshore Wind Technical Conference, .
+Assessment: Identified ASME 2021 3rd International Offshore Wind Technical Conference paper, V001T01A011. Appropriate bending extension; it does not establish torsional capability.
+Source: https://doi.org/10.1115/iowtc2021-3565
+
+11. EndNote #59: Chen, Lin; Basu, Biswajit; Nielsen, Søren R. K. (2018).
+A coupled finite difference mooring dynamics model for floating offshore wind turbine analysis.
+Ocean Engineering, 162, 304-315.
+Assessment: Identified finite-difference model; abstract explicitly includes bending and torsional stiffness. Appropriate for that claim.
+Source: https://doi.org/10.1016/j.oceaneng.2018.05.001
+
+12. EndNote #58: Palm, Johannes; Eskilsson, Claes; Paredes, Guilherme Moura; Bergdahl, Lars (2016).
+Coupled mooring analysis for floating wave energy converters using CFD: Formulation and validation.
+International Journal of Marine Energy, 16, 83-99.
+Assessment: Identified CFD/MooDy coupling paper. MISAPPLIED in bending/torsion sentence: model explicitly lacks bending stiffness. Retain as CFD–mooring coupling precedent.
+Source: https://doi.org/10.1016/j.ijome.2016.05.003
+
+13. EndNote #61: Huang, Han; Gu, Haoyuan; Chen, Hamn-Ching (2022).
+A new method to couple FEM mooring program with CFD to simulate Six-DoF responses of a moored body.
+Ocean Engineering, 250, 110944.
+Assessment: Identified CFD/MOORING3D coupling paper, Ocean Engineering 250, 110944. Appropriate coupling precedent; specific torsion-capability claim requires equation-level confirmation.
+Source: https://doi.org/10.1016/j.oceaneng.2022.110944
+
+14. EndNote #62: Martin, Tobias; Bihs, Hans (2021).
+A Numerical Solution for Modelling Mooring Dynamics, Including Bending and Shearing Effects, Using a Geometrically Exact Beam Model.
+Journal of Marine Science and Engineering, 9(5), 486.
+Assessment: Identified geometrically exact, quaternion-based, finite-difference rod model coupled to CFD. Stronger and closer precedent than merely a shear-deformation example. Two authors: Martin and Bihs.
+Source: https://doi.org/10.3390/jmse9050486
+
+15. EndNote #65: Reissner, Eric (1972).
+On one-dimensional finite-strain beam theory: The plane problem.
+Zeitschrift für angewandte Mathematik und Physik ZAMP, 23(5), 795-804.
+Assessment: Identified 1972 plane finite-strain beam theory, ZAMP 23, 795–804. Appropriate historical foundation; not itself a full three-dimensional beam implementation.
+Source: https://doi.org/10.1007/BF01602645
+
+16. EndNote #66: Reissner, E. (1981).
+On finite deformations of space-curved beams.
+Zeitschrift für angewandte Mathematik und Physik ZAMP, 32(6), 734-744.
+Assessment: Identified 1981 space-curved beam paper, ZAMP 32, 734–744. Appropriate theoretical foundation.
+Source: https://doi.org/10.1007/BF00946983
+
+17. EndNote #67: Simo, J. C. (1985).
+A finite strain beam formulation. The three-dimensional dynamic problem. Part I.
+Computer Methods in Applied Mechanics and Engineering, 49(1), 55-70.
+Assessment: Identified 1985 three-dimensional dynamic beam theory, CMAME 49(1), 55–70. Appropriate foundational citation. Avoid “most general description”.
+Source: https://doi.org/10.1016/0045-7825(85)90050-7
+
+18. EndNote #68: Simo, J. C.; Vu-Quoc, L. (1986).
+A three-dimensional finite-strain rod model. part II: Computational aspects.
+Computer Methods in Applied Mechanics and Engineering, 58(1), 79-116.
+Assessment: Identified 1986 computational formulation, CMAME 58(1), 79–116. Appropriate finite-element/exponential-map/tangent reference. Also relevant to symmetry qualifications.
+Source: https://doi.org/10.1016/0045-7825(86)90079-4
+
+19. EndNote #246: Simo, J. C.; Vu-Quoc, L. (1988).
+On the dynamics in space of rods undergoing large motions — A geometrically exact approach.
+Computer Methods in Applied Mechanics and Engineering, 66(2), 125-161.
+Assessment: Identified 1988 rod dynamics paper, CMAME 66(2), 125–161. Appropriate dynamic finite-element development.
+Source: https://doi.org/10.1016/0045-7825(88)90073-4
+
+20. EndNote #213: Cardona, A.; Geradin, M. (1988).
+A beam finite element non‐linear theory with finite rotations.
+International Journal for Numerical Methods in Engineering, 26(11), 2403-2438.
+Assessment: Identified 1988 beam element, IJNME 26(11), 2403–2438. Appropriate finite-rotation beam reference.
+Source: https://doi.org/10.1002/nme.1620261105
+
+21. EndNote #252: Ibrahimbegovic, Adnan (1997).
+On the choice of finite rotation parameters.
+Computer Methods in Applied Mechanics and Engineering, 149(1-4), 49-71.
+Assessment: Identified 1997 finite-rotation parameter paper, CMAME 149, 49–71. Directly relevant incremental rotation vector/Newmark precedent.
+Source: https://doi.org/10.1016/s0045-7825(97)00059-5
+
+22. EndNote #247: Crisfield, Michael A.; Jelenić, Gordan (1999).
+Objectivity of strain measures in the geometrically exact three-dimensional beam theory and its finite-element implementation.
+Proceedings of the Royal Society of London. Series A: Mathematical, Physical and Engineering Sciences, 455(1983), 1125-1147.
+Assessment: Identifiable 1999 Royal Society paper, Proc. R. Soc. A 455, 1125–1147. Describe objective strain measures and discretisation, rather than claiming all rotation interpolations are objective.
+Source: https://doi.org/10.1098/rspa.1999.0352
+
+23. EndNote #248: Cardiff, P.; Demirdžić, I. (2021).
+Thirty Years of the Finite Volume Method for Solid Mechanics.
+Archives of Computational Methods in Engineering, 28(5), 3721-3780.
+Assessment: Identified 2021 review, Archives of Computational Methods in Engineering 28, 3721–3780. Appropriate finite-volume solid mechanics context; 2020 in DOI does not change year.
+Source: https://doi.org/10.1007/s11831-020-09523-0
+
+24. EndNote #72: Tukovic, , De Jaeger, P., Cardiff, P., Ivankovic, A., SA, N.B. (2019).
+A finite volume solver for geometrically exact Simo-Reissner beams.
+ECCOMAS MSF Thematic Conference , , .
+Assessment: Identified 2019 ECCOMAS MSF conference contribution through Croatian research record. Repair all authors; distinguish conference work from the subsequent 2022 journal formulation.
+Source: https://www.croris.hr/dogadanja/dogadanje/61201
+
+25. EndNote #12: Bali, Seevani; Tuković, Željko; Cardiff, Philip; Ivanković, Alojz; Pakrashi, Vikram (2022).
+A cell-centered finite volume formulation of geometrically exact Simo–Reissner beams with arbitrary initial curvatures.
+International Journal for Numerical Methods in Engineering, 123(17), 3950-3973.
+Assessment: Identified 2022 IJNME paper, 123(17), 3950–3973. Principal published formulation underlying the finite-volume Simo–Reissner solver.
+Source: https://doi.org/10.1002/nme.6994
+
+26. EndNote #173: Bali, Seevani; Taran, Amirhossein; Tuković, Željko; Pakrashi, Vikram; Philip, Cardiff (2025).
+beamFoam: A Cell-Centred Finite Volume Solver for Nonlinear Geometrically-Exact Beams in OpenFOAM.
+OpenFOAM® Journal, 5, 180-210.
+Assessment: Identified OpenFOAM Journal 5, 180–210 (2025), published 22 December. Appropriate software paper; correct reversed Cardiff author entry.
+Source: https://doi.org/10.51560/ofj.v5.170
+
+27. EndNote #166: Taran, Amirhossein; Bali, Seevani; Tuković, Željko; Pakrashi, Vikram; Cardiff, Philip (2025).
+A finite volume Simo–Reissner beam method for moored floating body dynamics.
+Applied Ocean Research, 165, 104845.
+Assessment: Identified final journal paper, Applied Ocean Research 165, 104845 (2025). Cite this version rather than only arXiv:2504.18248; central predecessor for the present extension.
+Source: https://doi.org/10.1016/j.apor.2025.104845
+
+28. EndNote #21: Chen, Haifei; Hall, Matthew (2022).
+CFD simulation of floating body motion with mooring dynamics: Coupling MoorDyn with OpenFOAM.
+Applied Ocean Research, 124, 103210.
+Assessment: Identified AOR 124, 103210 (2022). Appropriate MoorDyn/OpenFOAM coupling precedent; inspect actual exchange schedule before assigning explicit or strongly iterated labels.
+Source: https://doi.org/10.1016/j.apor.2022.103210
+
+29. EndNote #22: Lee, Sang Chul; Song, Seongjin; Park, Sunho (2021).
+Platform motions and mooring system coupled solver for a moored floating platform in a wave.
+Processes, 9(8), 1393.
+Assessment: Identified Processes 9(8), 1393 (2021). Appropriate loose/time-delayed platform–MoorDyn coupling example.
+Source: https://doi.org/10.3390/pr9081393
+
+30. EndNote #20: Jeon, Wooyoung; Park, Sunho; Cho, Seokkyu (2023).
+Moored motion prediction of a semi-submersible offshore platform in waves using an OpenFOAM and MoorDyn coupled solver.
+International journal of naval architecture and ocean engineering, 15, 100544-12.
+Assessment: Identified IJNAOE 15, 100544 (2023). Appropriate improved OpenFOAM/MoorDyn coupling example; authors are Wooyoung Jeon, Sunho Park and Seokkyu Cho.
+Source: https://doi.org/10.1016/j.ijnaoe.2023.100544
+
+31. EndNote #239: Eskilsson, Claes; Palm, Johannes (2022).
+High-fidelity modelling of moored marine structures: multi-component simulations and fluid-mooring coupling.
+Journal of Ocean Engineering and Marine Energy, 8(4), 513-526.
+Assessment: Identified JOEME 8, 513–526 (2022). Direct support for common fairlead force/position exchange, flow-kinematics sampling and multicomponent coupling.
+Source: https://doi.org/10.1007/s40722-022-00263-w
+
+32. EndNote #245: Felippa, Carlos A.; Park, K. C.; Farhat, Charbel (2001).
+Partitioned analysis of coupled mechanical systems.
+Computer Methods in Applied Mechanics and Engineering, 190(24-25), 3247-3270.
+Assessment: Identified CMAME review 190, 3247–3270 (2001). Appropriate general partitioned coupling background; not a new floating-body-specific theorem.
+Source: https://doi.org/10.1016/s0045-7825(00)00391-1
+
+33. EndNote #202: Causin, P.; Gerbeau, J. F.; Nobile, F. (2005).
+Added-mass effect in the design of partitioned algorithms for fluid–structure problems.
+Computer Methods in Applied Mechanics and Engineering, 194(42-44), 4506-4527.
+Assessment: Identified CMAME 194, 4506–4527 (2005). Appropriate classical incompressible added-mass analysis. Do not substitute its mass-ratio mechanism for the spring-stiffness derivation.
+Source: https://doi.org/10.1016/j.cma.2004.12.005
+
+34. EndNote #203: Förster, Christiane; Wall, Wolfgang A.; Ramm, Ekkehard (2007).
+Artificial added mass instabilities in sequential staggered coupling of nonlinear structures and incompressible viscous flows.
+Computer Methods in Applied Mechanics and Engineering, 196(7), 1278-1293.
+Assessment: Identified CMAME 196, 1278–1293 (2007). Supports scheme-dependent added-mass instability and deterioration with smaller dt for the analysed staggered methods.
+Source: https://doi.org/10.1016/j.cma.2006.09.002
+
+35. EndNote #216: Idelsohn, S. R.; Del Pin, F.; Rossi, R.; Oñate, E. (2009).
+Fluid–structure interaction problems with strong added‐mass effect.
+International Journal for Numerical Methods in Engineering, 80(10), 1261-1294.
+Assessment: Identified IJNME 80, 1261–1294 (2009). Appropriate strong-added-mass context and pressure-segregated remedy; not direct proof of your beam–body threshold.
+Source: https://doi.org/10.1002/nme.2659
+
+36. EndNote #215: Joosten, M. M.; Dettmer, W. G.; Perić, D. (2009).
+Analysis of the block Gauss–Seidel solution procedure for a strongly coupled model problem with reference to fluid–structure interaction.
+International Journal for Numerical Methods in Engineering, 78(7), 757-778.
+Assessment: Identified IJNME 78(7), 757–778 (2009), online December 2008. Especially relevant to iteration convergence, integration, relaxation and model-problem analysis; duplicate #228.
+Source: https://doi.org/10.1002/nme.2503
+
+37. EndNote #222: Küttler, Ulrich; Wall, Wolfgang A. (2008).
+Fixed-point fluid–structure interaction solvers with dynamic relaxation.
+Computational Mechanics, 43(1), 61-72.
+Assessment: Identified Computational Mechanics 43, 61–72 (2008). Appropriate Aitken/dynamic-relaxation reference; such relaxation can change fixed-point convergence.
+Source: https://doi.org/10.1007/s00466-008-0255-5
+
+38. EndNote #217: Matthies, Hermann G.; Steindorf, Jan (2003).
+Partitioned strong coupling algorithms for fluid–structure interaction.
+Computers & Structures, 81(8-11), 805-812.
+Assessment: Identified Computers & Structures 81, 805–812 (2003). Appropriate implicit partitioned strong-coupling methods; duplicate #229.
+Source: https://doi.org/10.1016/s0045-7949(02)00409-1
+
+39. EndNote #230: Matthies, Hermann G.; Niekamp, Rainer; Steindorf, Jan (2006).
+Algorithms for strong coupling procedures.
+Computer Methods in Applied Mechanics and Engineering, 195(17), 2028-2049.
+Assessment: Identified CMAME 195, 2028–2049 (2006). Appropriate block/Newton-type strong coupling. Present in your six-record group, absent from Claude group.
+Source: https://doi.org/10.1016/j.cma.2004.11.032
+
+40. EndNote #218: Degroote, Joris; Bathe, Klaus-Jürgen; Vierendeels, Jan (2009).
+Performance of a new partitioned procedure versus a monolithic procedure in fluid–structure interaction.
+Computers & Structures, 87(11-12), 793-801.
+Assessment: Identified Computers & Structures 87, 793–801 (2009). Appropriate interface quasi-Newton comparison. Results support problem-dependent costs, not universal monolithic superiority.
+Source: https://doi.org/10.1016/j.compstruc.2008.11.013
+
+41. EndNote #30: Dunbar, Alexander J.; Craven, Brent A.; Paterson, Eric G. (2015).
+Development and validation of a tightly coupled CFD/6-DOF solver for simulating floating offshore wind turbine platforms.
+Ocean Engineering, 110, 98-105.
+Assessment: Identified Ocean Engineering 110, 98–105 (2015). Appropriate floating-platform fluid–body subiterations/dynamic relaxation; distinct from beam–body coupling.
+Source: https://doi.org/10.1016/j.oceaneng.2015.08.066
+
+42. EndNote #242: Kübler, R.; Schiehlen, W. (2000).
+Modular Simulation in Multibody System Dynamics.
+Multibody System Dynamics, 4(2-3), 107-127.
+Assessment: Identified Multibody System Dynamics 4, 107–127 (2000). Supports modular simulation/algebraic-loop instability and stabilisation; qualify the exact coupling assumptions.
+Source: https://doi.org/10.1023/a:1009810318420
+
+43. EndNote #243: Arnold, Martin; Günther, Michael (2001).
+Preconditioned Dynamic Iteration for Coupled Differential-Algebraic Systems.
+BIT Numerical Mathematics, 41(1), 1-25.
+Assessment: Identified BIT 41, 1–25 (2001). Appropriate preconditioned dynamic iteration for coupled DAEs. Earlier 1999 technical report is a different publication form.
+Source: https://doi.org/10.1023/a:1021909032551
+
+44. EndNote #244: Schweizer, Bernhard; Li, Pu; Lu, Daixing (2015).
+Explicit and Implicit Cosimulation Methods: Stability and Convergence Analysis for Different Solver Coupling Approaches.
+Journal of Computational and Nonlinear Dynamics, 10(5), 051007.
+Assessment: Identifiable ASME JCND 10(5), 051007 (2015). Relevant solver-coupling stability/convergence study. Detailed force/displacement-specific attribution should cite its actual analysed cases.
+Source: https://doi.org/10.1115/1.4028503
+
+45. EndNote #204: Heil, Matthias (2004).
+An efficient solver for the fully coupled solution of large-displacement fluid–structure interaction problems.
+Computer Methods in Applied Mechanics and Engineering, 193(1-2), 1-23.
+Assessment: Identified CMAME 193, 1–23 (2004). Direct support for fully coupled FSI Newton solution and block preconditioning.
+Source: https://doi.org/10.1016/j.cma.2003.09.006
+
+46. EndNote #214: Gee, M. W.; Küttler, U.; Wall, W. A. (2011).
+Truly monolithic algebraic multigrid for fluid–structure interaction.
+International Journal for Numerical Methods in Engineering, 85(8), 987-1016.
+Assessment: Identified IJNME 85, 987–1016 (2011; online 2010). Direct support for monolithic Newton–Krylov/AMG FSI. Do not label it a beam–rigid-body formulation.
+Source: https://doi.org/10.1002/nme.3001
+
+47. EndNote #227: Heil, Matthias; Hazel, Andrew L.; Boyle, Jonathan (2008).
+Solvers for large-displacement fluid–structure interaction problems: segregated versus monolithic approaches.
+Computational Mechanics, 43(1), 91-101.
+Assessment: Identified Computational Mechanics 43, 91–101 (2008). Supports efficient monolithic FSI with suitable preconditioning in the studied cases.
+Source: https://doi.org/10.1007/s00466-008-0270-6
+
+48. EndNote #232: Cardona, A.; Geradin, M.; Doan, D. B. (1991).
+Rigid and flexible joint modelling in multibody dynamics using finite elements.
+Computer Methods in Applied Mechanics and Engineering, 89(1-3), 395-418.
+Assessment: Identified CMAME 89, 395–418 (1991). Appropriate finite-element multibody joints, augmented Lagrangian constraints. General joint modelling is established prior art.
+Source: https://doi.org/10.1016/0045-7825(91)90050-g
+
+49. EndNote #236: Shabana, Ahmed A. (1997).
+Flexible Multibody Dynamics: Review of Past and Recent Developments.
+Multibody System Dynamics, 1(2), 189-222.
+Assessment: Identified Multibody System Dynamics 1, 189–222 (1997). Broad flexible multibody review; use direct beam/joint papers for details of the proposed constraint treatment.
+Source: https://doi.org/10.1023/a:1009773505418
+
+50. EndNote #231: Ibrahimbegović, Adnan; Mamouri, Saïd (2000).
+On rigid components and joint constraints in nonlinear dynamics of flexible multibody systems employing 3D geometrically exact beam model.
+Computer Methods in Applied Mechanics and Engineering, 188(4), 805-831.
+Assessment: Identified CMAME 188(4), 805–831 (2000). Closest listed beam–rigid-component/joint precedent and potential benchmark source; duplicate #241. Different from 2002 paper #206.
+Source: https://doi.org/10.1016/s0045-7825(99)00363-1
+
+51. EndNote #235: Jelenić, G.; Crisfield, M. A. (2001).
+Dynamic analysis of 3D beams with joints in presence of large rotations.
+Computer Methods in Applied Mechanics and Engineering, 190(32-33), 4195-4230.
+Assessment: Identified dynamic master–slave treatment of beams and joints (2001). Important constraint-elimination precedent; Newmark/conservation claims must respect the actual algorithm.
+Source: https://doi.org/10.1016/s0045-7825(00)00344-3
+
+52. EndNote #233: Betsch, Peter; Leyendecker, Sigrid (2006).
+The discrete null space method for the energy consistent integration of constrained mechanical systems. Part II: multibody dynamics.
+International Journal for Numerical Methods in Engineering, 67(4), 499-552.
+Assessment: Identified IJNME 67, 499–552 (2006). Rigid multibody constraints and energy–momentum methods, with constraint-force elimination. Not by itself direct flexible Simo–Reissner beam evidence.
+Source: https://doi.org/10.1002/nme.1639
+
+53. EndNote #234: Lens, Elisabet V.; Cardona, Alberto (2008).
+A nonlinear beam element formulation in the framework of an energy preserving time integration scheme for constrained multibody systems dynamics.
+Computers & Structures, 86(1-2), 47-63.
+Assessment: Identified Computers & Structures paper (2008). Appropriate large-rotation beam and energy-preserving constrained multibody context. Preservation is algorithm-specific.
+Source: https://doi.org/10.1016/j.compstruc.2007.05.036
+
+54. EndNote #249: Newmark, Nathan M. (1959).
+A Method of Computation for Structural Dynamics.
+Journal of the Engineering Mechanics Division, 85(3), 67-94.
+Assessment: Identifiable original 1959 ASCE article, J. Engineering Mechanics Division 85(3), 67–94. Appropriate Newmark source; distinguish later reprints.
+Source: https://doi.org/10.1061/jmcea3.0000098
+
+55. EndNote #250: Chung, J.; Hulbert, G. M. (1993).
+A Time Integration Algorithm for Structural Dynamics With Improved Numerical Dissipation: The Generalized-α Method.
+Journal of Applied Mechanics, 60(2), 371-375.
+Assessment: Identifiable original J. Applied Mechanics 60(2), 371–375 (1993). Appropriate generalised-alpha source; it does not itself establish your rotational algorithm properties.
+Source: https://doi.org/10.1115/1.2900803
+
+56. EndNote #237: Arnold, Martin; Brüls, Olivier (2007).
+Convergence of the generalized-α scheme for constrained mechanical systems.
+Multibody System Dynamics, 18(2), 185-202.
+Assessment: Identified Multibody System Dynamics 18, 185–202 (2007). Appropriate generalised-alpha for index-3 constrained systems, with a convergence analysis.
+Source: https://doi.org/10.1007/s11044-007-9084-0
+
+57. EndNote #251: Brüls, Olivier; Cardona, Alberto (2010).
+On the Use of Lie Group Time Integrators in Multibody Dynamics.
+Journal of Computational and Nonlinear Dynamics, 5(3), 031002.
+Assessment: Identified JCND 5, 031002 (2010). Appropriate Lie-group integrator reference. A step-vector update alone does not make your algorithm identical to this method.
+Source: https://doi.org/10.1115/1.4001370
+
+58. EndNote #44: Kreuzer, E.; Wilke, U. (2002).
+Mooring Systems – A Multibody Dynamic Approach.
+Multibody System Dynamics, 8(3), 279-296.
+Assessment: Identified Multibody System Dynamics 8, 279–296 (2002). Supports coupled hull/mooring multibody modelling with potential-flow/Morison hydrodynamics; verify assembly before calling it one Newton solve.
+Source: https://doi.org/10.1023/A:1020917529011
+
+59. EndNote #238: Low, Y. M.; Langley, R. S. (2006).
+Time and frequency domain coupled analysis of deepwater floating production systems.
+Applied Ocean Research, 28(6), 371-385.
+Assessment: Identified AOR 28(6), 371–385 (2006), despite 2007 in DOI. Supports coupled vessel/riser/mooring time/frequency-domain analysis; “coupled” alone is not proof of Newton assembly.
+Source: https://doi.org/10.1016/j.apor.2007.05.002
+
+60. EndNote #240: Tahar, Arcandra; Kim, M. H. (2008).
+Coupled-dynamic analysis of floating structures with polyester mooring lines.
+Ocean Engineering, 35(17-18), 1676-1685.
+Assessment: Identified Ocean Engineering 35, 1676–1685 (2008). Supports coupled platform/polyester line dynamics, rod/FEM formulation and nonlinear elongation; inspect solution equations before calling it monolithic Newton.
+Source: https://doi.org/10.1016/j.oceaneng.2008.09.004
+
+
+OTHER RECORDS IN THE TWO GROUPS
+
+The following records were encountered but are not distinct citations in the
+supplied introduction. They are listed for inventory completeness; no general
+claim that all of these additional papers were audited is made.
+
+#7: Bali, Seevani; Tuković, Željko; Cardiff, Philip; Ivanković, Alojz; Pakrashi, Vikram (2024). A finite volume adaptation of beam-to-beam contact interactions implemented for geometrically exact Simo–Reissner beams.
+#199: Carbon Trust (2020). Harnessing our potential: Investment and jobs in Ireland’s offshore wind industry.
+#205: Dettmer, W.; Perić, D. (2006). A computational framework for fluid–rigid body interaction: Finite element formulation and applications.
+#206: Ibrahimbegovic, Adnan; Mamouri, Said (2002). Energy conserving/decaying implicit time-stepping scheme for nonlinear dynamics of three-dimensional beams undergoing finite rotations.
+#207: Banks, J. W.; Henshaw, W. D.; Schwendeman, D. W. (2014). An analysis of a new stable partitioned algorithm for FSI problems. Part II: Incompressible flow and structural shells.
+#208: Banks, J. W.; Henshaw, W. D.; Schwendeman, D. W.; Tang, Qi (2017). A stable partitioned FSI algorithm for rigid bodies and incompressible flow. Part I: Model problem analysis.
+#209: Borazjani, Iman; Ge, Liang; Sotiropoulos, Fotis (2008). Curvilinear immersed boundary method for simulating fluid structure interaction with complex 3D rigid bodies.
+#210: Wang, Chengjie; Eldredge, Jeff D. (2015). Strongly coupled dynamics of fluids and rigid-body systems with the immersed boundary projection method.
+#211: Kim, Woojin; Lee, Injae; Choi, Haecheon (2018). A weak-coupling immersed boundary method for fluid–structure interaction with low density ratio of solid to fluid.
+#212: Simo, J. C.; Wong, K. K. (1991). Unconditionally stable algorithms for rigid body dynamics that exactly preserve energy and momentum.
+#219: Kadapa, C.; Dettmer, W. G.; Perić, D. (2017). On the advantages of using the first-order generalised-alpha scheme for structural dynamic problems.
+#220: Bathe, Klaus-Jürgen; Noh, Gunwoo (2012). Insight into an implicit time integration scheme for structural dynamics.
+#221: Bathe, Klaus-Jürgen (2007). Conserving energy and momentum in nonlinear dynamics: A simple implicit time integration scheme.
+#223: Bazilevs, Y.; Calo, V. M.; Hughes, T. J. R.; Zhang, Y. (2008). Isogeometric fluid-structure interaction: theory, algorithms, and computations.
+#224: Ryzhakov, P. B.; Rossi, R.; Idelsohn, S. R.; Oñate, E. (2010). A monolithic Lagrangian approach for fluid–structure interaction problems.
+#225: Crisfield, M. A.; Galvanetto, U.; Jeleni, G. (1997). Dynamics of 3-D co-rotational beams.
+#226: Dettmer, Wulf G.; Perić, Djordje (2008). On the coupling between fluid flow and mesh motion in the modelling of fluid–structure interaction.
+#228: Joosten, M. M.; Dettmer, W. G.; Perić, D. (2009). Analysis of the block Gauss–Seidel solution procedure for a strongly coupled model problem with reference to fluid–structure interaction.
+#229: Matthies, Hermann G.; Steindorf, Jan (2003). Partitioned strong coupling algorithms for fluid–structure interaction.
+#241: Ibrahimbegović, Adnan; Mamouri, Saı̈d (2000). On rigid components and joint constraints in nonlinear dynamics of flexible multibody systems employing 3D geometrically exact beam model.
