@@ -69,6 +69,16 @@ removed.
   `article` class, with the equations typeset), and its compiled PDF. Rebuild
   with `latexmk -pdf paperOutline.tex && latexmk -c` (MacTeX, in
   `/Library/TeX/texbin`).
+- `relaxationStudy.pdf`: Coupling relaxation in the monolithic moorFV solver
+  (`fluidRelaxation`, moorFV 88f3636) against the partitioned
+  `accelerationRelaxation`: why it was added (the one-corrector added-mass
+  crash), the regression and one-corrector checks, the floatRigidBody
+  time-step study (24 runs), plots and discussion, including the partitioned
+  surge drift with relaxed multiple correctors.
+- `introductionDraft.txt`: Draft introduction of the paper (revised
+  24 November 2026).
+- `literatureReviewFactCheck.txt`: Fact check of the citations in
+  `introductionDraft.txt`.
 
 ## Sources of the PDFs (`source/`)
 
@@ -83,6 +93,10 @@ removed.
   `outerCorrectorsAndNewmark.pdf`.
 - `source/pullRequestSummary/`: Scripts and hand-written commit explanations
   that generate `pullRequestSummary.pdf`. See its own `README.md`.
+- `source/relaxationStudy/`: `relaxationStudy.tex`, its figures and
+  `makeFigures.py`, which makes them from the run folders. Rebuild with
+  `python makeFigures.py && latexmk -pdf relaxationStudy.tex`, then copy the
+  PDF here.
 
 ## History: the legacy BlockEigen coupling (removed 2026-10-20)
 

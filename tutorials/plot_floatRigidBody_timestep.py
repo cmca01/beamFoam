@@ -52,7 +52,10 @@ CENTRE_OF_MASS = (0.5, 0.0)
 # =============================================================
 
 SAVE_FIGURES = True
-FIGURE_DIR = os.path.join(SCRIPT_DIR, "comparison_plots", "floatRigidBody_timestep")
+FIGURE_DIR = os.environ.get(
+    "FIGURE_DIR",
+    os.path.join(SCRIPT_DIR, "comparison_plots", "floatRigidBody_timestep"),
+)
 
 # Cases whose histories are plotted against the reference
 HISTORY_CASES = ["n2_Co0.1", "n3_Co0.1", "n1_Co0.1"]

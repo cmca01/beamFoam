@@ -1,0 +1,10 @@
+# latexmk output; the PDF is copied to documentation/
+/relaxationStudy.pdf
+/relaxationStudy.aux
+/relaxationStudy.fdb_latexmk
+/relaxationStudy.fls
+/relaxationStudy.log
+/relaxationStudy.out
+/relaxationStudy.toc
+/build.log
+/__pycache__/

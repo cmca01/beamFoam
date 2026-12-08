@@ -235,8 +235,8 @@ t ≥ 5 s, over the reference heave amplitude, partitioned / monolithic:
 
 - **One corrector:** relaxation keeps monolithic stable at every time step
   (unrelaxed it crashes at 0.34 s, see above). Its error falls with the time
-  step (7%, 3%, 0.9%), and both couplings agree to within 0.4% of the
-  amplitude.
+  step (7%, 3%, 0.9%), and the two couplings agree with each other to within
+  0.2–1.0% of the amplitude.
 - **Monolithic with 2 or 3 correctors:** converges to the reference as the
   time step falls (0.3% at maxCo 0.1); relaxation adds little error.
 - **Partitioned with 2 or 3 correctors and relaxation:** does not converge

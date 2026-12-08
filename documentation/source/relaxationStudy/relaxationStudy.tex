@@ -1,0 +1,577 @@
+\documentclass[a4paper,10pt]{article}
+\usepackage[margin=2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{caption}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\captionsetup{font=small,labelfont=bf}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\lstset{basicstyle=\ttfamily\footnotesize, columns=fullflexible,
+  frame=single, rulecolor=\color{black!25}, backgroundcolor=\color{black!3},
+  keepspaces=true}
+\graphicspath{{figures/}}
+
+\title{Coupling relaxation in the monolithic moorFV solver:\\
+tests, results and discussion}
+\author{floatRigidBody, \texttt{beamFoamCoupled} (monolithic) and
+\texttt{FvBeamNewmark} (partitioned)}
+\date{8 December 2026}
+
+\begin{document}
+\maketitle
+\tableofcontents
+
+%======================================================================
+\section{Summary}
+
+The monolithic moorFV solver, \texttt{beamFoamCoupled}, solves the beam and
+the rigid body together in beamFoam's Newton system. The fluid force on the
+body enters that solve explicitly, from the previous PIMPLE outer corrector.
+For a light floating body this explicit fluid coupling has the classical
+added-mass instability: with one outer corrector, floatRigidBody crashed at
+$t = 0.34$~s. The partitioned solver, \texttt{FvBeamNewmark}, did not crash,
+because it relaxes the body acceleration
+(\texttt{accelerationRelaxation 0.4}).
+
+A matching relaxation, \texttt{fluidRelaxation}, was added to
+\texttt{beamFoamCoupled} (moorFV commit \texttt{88f3636}) and tested:
+
+\begin{itemize}
+\item \textbf{Regression.} With the default \texttt{fluidRelaxation 1} the
+  code is skipped. The one-corrector run reproduces the old body states to
+  every printed digit and crashes at the same step.
+\item \textbf{Stability.} With \texttt{fluidRelaxation 0.4} the
+  one-corrector run is stable, at every time step tested, to 10~s.
+\item \textbf{Time-step sensitivity.} Relaxation lags the fluid load, so the
+  results depend on the time step. With one corrector the heave error falls
+  from 7\% to 3\% to 0.9\% as the time step is cut from maxCo 0.5 to 0.25 to
+  0.1, about 1.5 times the error of unrelaxed three-corrector runs at the
+  same steps. With two or three correctors, relaxed monolithic converges to
+  within 0.3\% of the reference.
+\item \textbf{Partitioned versus monolithic.} With one corrector the two
+  agree to within 0.2--1.0\% of the heave amplitude. With two or three correctors
+  and relaxation, the partitioned solver does \emph{not} converge with the
+  time step (6--14\% heave error at the smallest step). The plots show why:
+  the box drifts 9--22~mm further in surge, and the wave-phase shift that
+  drift causes explains about 90\% of the heave error. The cause of the drift
+  inside \texttt{FvBeamNewmark} has not been found.
+\item \textbf{Cost.} For this case one corrector at a small time step is
+  cheaper, for the same accuracy, than three correctors at a larger one.
+\end{itemize}
+
+%======================================================================
+\section{Background: why relaxation, and why test the time step}
+
+\subsection{The one-corrector crash}
+
+The \texttt{outer} sweep of \texttt{floatRigidBody\_sweeps} (1~December 2026)
+ran floatRigidBody with 1, 2 and 3 PIMPLE outer correctors. With one
+corrector the monolithic run crashed at 0.34~s. From about 0.22~s the heave
+velocity changed sign almost every step and roughly doubled every six steps
+until the time step collapsed (Figure~\ref{fig:oneCorrector}, solid line).
+The partitioned run finished. Without fluid
+(\texttt{rigidBodyEndTwist/moorFV}, \texttt{rigidFlexibleManipulator/moorFV})
+monolithic with one corrector matched three correctors to round-off, so the
+problem is the fluid coupling, not the beam coupling.
+
+\subsection{The added-mass instability}
+
+The body (mass $m_b = 0.124$~kg) is a $0.1 \times 0.05 \times 0.05$~m box,
+half submerged. The fluid force at corrector $k$ is computed from the flow
+solved with the body acceleration of corrector $k-1$, so it contains the
+added-mass reaction to that old acceleration:
+\begin{equation}
+  F_\text{fluid}^{k} = F(t) - m_a\, a^{k-1}.
+\end{equation}
+A rough estimate of the heave added mass, taking the box as two-dimensional
+across the 0.05~m tank width, is $m_a \approx \rho \pi B^2/8 \times
+0.05~\text{m} \approx 0.2$~kg, so $m_a/m_b \approx 1.6$. This is an
+estimate, not a measured value.
+
+If the body solves $m_b a^k = \tilde F^k$ with a relaxed load
+$\tilde F^k = \tilde F^{k-1} + r\,(F^k_\text{fluid} - \tilde F^{k-1})$, the
+error in the acceleration is multiplied each call by
+\begin{equation}
+  g = 1 - r\left(1 + \frac{m_a}{m_b}\right),
+  \qquad \text{stable if } |g| < 1 \iff r < \frac{2}{1 + m_a/m_b}.
+  \label{eq:g}
+\end{equation}
+Unrelaxed ($r = 1$), $|g| = m_a/m_b \approx 1.6$: the error grows by 60\% per
+call, which is the growth seen in the crash. With $r = 0.4$, $|g| \approx
+0.04$. The limit is $r < 0.77$ for $m_a/m_b = 1.6$
+(Figure~\ref{fig:stability}). This is the same limit as eq.~2.7 of the
+FloatStepper paper, whose Algorithm~2 (outer correctors with acceleration
+relaxation) is what \texttt{FvBeamNewmark} does.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{stabilityModel.png}
+  \caption{One-degree-of-freedom model of eq.~\eqref{eq:g}: the factor by
+    which each call multiplies the acceleration error, against the
+    relaxation factor. A model, not solver output: it has no beam, a
+    constant added mass and an estimated mass ratio.}
+  \label{fig:stability}
+\end{figure}
+
+\subsection{Why a time-step study}
+
+Relaxation does not remove the added mass; it damps the swing between
+correctors. With few correctors per step the relaxed load never catches up
+with the true one, so it \emph{lags}, and the error depends on the time
+step. The supervisor's guidance was that relaxation therefore needs a
+time-step study before its results can be trusted or compared. The study in
+Section~\ref{sec:timestep} asks:
+\begin{enumerate}
+\item Is one corrector with relaxation stable at every time step, for both
+  solvers?
+\item How large is the lag error, and does it shrink as the time step falls?
+\item With the same relaxation in both solvers, is the remaining difference
+  between them down to the beam coupling (implicit in monolithic, lagged in
+  partitioned)?
+\item Which is cheapest for a given accuracy: fewer correctors at a small
+  step, or more correctors at a larger one?
+\end{enumerate}
+
+%======================================================================
+\section{What was implemented}
+
+\subsection{Monolithic: \texttt{fluidRelaxation}}
+
+\texttt{beamFoamCoupled::solve} (moorFV,
+\texttt{src/sDoFRGBFvBeam/sixDoFFvBeamSolvers/beamFoamCoupled}) now relaxes
+the fluid force and moment before passing them to beamFoam:
+
+\begin{lstlisting}
+if (fluidRelaxation_ < 1)
+{
+    vector momentBody = (Q().T() & tauGlobal);
+    if (relaxationStarted_)
+    {
+        force = fluidForcePrev_ + fluidRelaxation_*(force - fluidForcePrev_);
+        momentBody = fluidMomentPrev_
+                   + fluidRelaxation_*(momentBody - fluidMomentPrev_);
+    }
+    relaxationStarted_ = true;
+    fluidForcePrev_ = force;
+    fluidMomentPrev_ = momentBody;
+    moment = (Q() & momentBody);
+}
+\end{lstlisting}
+
+\begin{itemize}
+\item It is set by \texttt{fluidRelaxation} in the motion solver dictionary,
+  default 1, and must lie in $(0, 1]$.
+\item Every call but the first of the run is relaxed, including the first
+  outer corrector of each time step, against the last relaxed value. That is
+  what makes it act with one corrector, and it is the same rule as the
+  partitioned solver.
+\item The moment is relaxed in body axes, as the partitioned solver relaxes
+  its torque.
+\item Only the fluid load is relaxed. The beam force stays implicit in
+  beamFoam's Newton solve, which is unchanged.
+\item The form $F_\text{prev} + r(F - F_\text{prev})$ equals
+  $rF + (1-r)F_\text{prev}$. It was chosen so that the code is skipped
+  entirely at $r = 1$, keeping the default bit-identical.
+\item The log reports the relative change in body acceleration per call,
+  $|a^k - a^{k-1}|/|a^k|$, as a measure of coupling convergence. The U
+  residual does not measure it.
+\end{itemize}
+
+\subsection{Partitioned: \texttt{accelerationRelaxation}}
+
+\texttt{sixDoFRigidBodyMotionFvBeam::updateAcceleration}, used by
+\texttt{FvBeamNewmark}, already relaxed the total acceleration:
+
+\begin{lstlisting}
+static bool first = true;
+vector aPrevIter = a();
+vector tauPrevIter = tau();
+a() = fGlobal/mass_;
+tau() = (Q().T() & tauGlobal);
+applyRestraints();          // beam force, from the previous position
+if (!first)
+{
+    a() = aRelax_*a() + (1 - aRelax_)*aPrevIter;
+    tau() = aRelax_*tau() + (1 - aRelax_)*tauPrevIter;
+}
+else
+{
+    first = false;
+}
+\end{lstlisting}
+
+\subsection{The two side by side}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{p{0.2\textwidth}p{0.36\textwidth}p{0.36\textwidth}}
+\toprule
+ & Monolithic (\texttt{beamFoamCoupled}) & Partitioned (\texttt{FvBeamNewmark}) \\
+\midrule
+Setting & \texttt{fluidRelaxation}, default 1 & \texttt{accelerationRelaxation}, default 1 \\
+What is relaxed & fluid force and moment (weight included) & total acceleration and torque: fluid, weight and all restraints, beam included \\
+Rule & $\tilde F = r F + (1-r)\tilde F_\text{prev}$ & $\tilde a = r a + (1-r)\tilde a_\text{prev}$ \\
+When & every call but the first of the run & the same \\
+Beam force & implicit, never lagged & explicit: computed at the previous position, lagged one corrector \\
+\bottomrule
+\end{tabular}
+\caption{The two relaxations. With a fixed mass, relaxing force and
+  relaxing acceleration are the same thing. The difference is that the
+  partitioned solver also relaxes the (lagged) beam force.}
+\end{table}
+
+The new setting was not made to read \texttt{accelerationRelaxation},
+because the floatRigidBody cases already set that to 0.4 and every existing
+monolithic run would have changed silently. To compare the solvers, both
+are set to the same value.
+
+This is relaxation only. None of FloatStepper's method (an added-mass
+matrix, a zero-acceleration trial step and rewind) is in these runs.
+
+%======================================================================
+\section{The test case}
+
+\texttt{floatRigidBody\_sweeps/base}
+(\texttt{tutorials/floatRigidBody/floatRigidBody\_monolithic}):
+\begin{itemize}
+\item a $0.1 \times 0.05 \times 0.05$~m box, mass 0.124~kg, floats half
+  submerged in a 1~m tank of water 0.15~m deep. It is free to surge, heave
+  and pitch;
+\item one line from the tank floor at $(0.25, -0.15)$ to the box at
+  $(0.45, -0.025)$: length 0.236~m, radius 1~mm, $E = 5$~MPa, no pretension;
+\item StokesII waves 0.02~m high with a 1~s period (wavelength 1.09~m),
+  ramped up over 2~s; 10~s runs.
+\end{itemize}
+All runs are serial, one core each, on the same machine.
+
+%======================================================================
+\section{Tests and results}
+
+\subsection{Regression: \texttt{fluidRelaxation 1}}
+
+With one corrector and the default $r = 1$, the run with the new library
+printed the same 334 body-state lines as the old one-corrector log,
+identical to every printed digit, and crashed at the same step,
+$t = 0.3445$~s. The default changes nothing even with fluid present.
+
+\subsection{One corrector with \texttt{fluidRelaxation 0.4}, first second}
+
+The same case with $r = 0.4$ ran to 1~s (the length of this check) and
+followed the unrelaxed three-corrector run closely
+(Figure~\ref{fig:oneCorrector}, Table~\ref{tab:oneSecond}). The first
+relaxed call can be checked by hand:
+$F_z = 0.0057 + 0.4\,(0.00856 - 0.0057) = 0.006843$, as logged.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.85\textwidth]{oneCorrector.png}
+  \caption{Monolithic, one outer corrector: unrelaxed (crashes, from the
+    added-mass instability), with \texttt{fluidRelaxation 0.4}, and the
+    unrelaxed three-corrector run. Heave and heave velocity at the end of
+    each time step.}
+  \label{fig:oneCorrector}
+\end{figure}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+$t$ (s) & surge position (m) & heave position (m) & beam force $z$ (N) \\
+\midrule
+0.5 & 0.492644 / 0.492644 & $-1.433\times10^{-4}$ / $-1.451\times10^{-4}$ & $-1.460\times10^{-4}$ / $-1.457\times10^{-4}$ \\
+1.0 & 0.479081 / 0.479148 & $8.19\times10^{-4}$ / $8.40\times10^{-4}$ & $1.099\times10^{-3}$ / $1.096\times10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\caption{One corrector, $r = 0.4$ / three correctors, unrelaxed. The first
+  second is inside the 2~s wave ramp, so this says nothing yet about
+  accuracy; Section~\ref{sec:timestep} does.}
+\label{tab:oneSecond}
+\end{table}
+
+\subsection{Time-step study}
+\label{sec:timestep}
+
+\paragraph{Cases.} Twelve settings, each run with both solvers (24 runs):
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+ & maxCo 0.5 & maxCo 0.25 & maxCo 0.1 \\
+ & ($\Delta t \le 2$~ms) & ($\Delta t \le 1$~ms) & ($\Delta t \le 0.4$~ms) \\
+\midrule
+1 corrector, $r = 0.4$ & \texttt{n1\_Co0.5} & \texttt{n1\_Co0.25} & \texttt{n1\_Co0.1} \\
+2 correctors, $r = 0.4$ & \texttt{n2\_Co0.5} & \texttt{n2\_Co0.25} & \texttt{n2\_Co0.1} \\
+3 correctors, $r = 0.4$ & \texttt{n3\_Co0.5} & \texttt{n3\_Co0.25} & \texttt{n3\_Co0.1} \\
+3 correctors, unrelaxed & \texttt{n3\_Co0.5\_r1} & \texttt{n3\_Co0.25\_r1} & \texttt{n3\_Co0.1\_r1} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Relaxation} 0.4 in both solvers: monolithic
+  \texttt{fluidRelaxation}, partitioned \texttt{accelerationRelaxation}.
+  The \texttt{\_r1} cases set both to 1.
+\item \textbf{Time step.} \texttt{maxDeltaT} is cut with \texttt{maxCo}
+  (2, 1, 0.4~ms), because the base case steps at \texttt{maxDeltaT} nearly
+  all the time ($\text{Co} \le 0.51$); cutting maxCo alone would barely
+  change the step.
+\item \textbf{Reference:} \texttt{n3\_Co0.1\_r1} monolithic, the unrelaxed
+  three-corrector run at the smallest step. Earlier runs had two correctors
+  within 1.3\% of three, so it is a tightly coupled, small-step answer, not
+  an exact one.
+\item \textbf{Error measure} (from \texttt{summarise.py}): the largest
+  difference in heave from the reference over $t \ge 5$~s, divided by the
+  reference heave amplitude. It counts phase drift as well as amplitude
+  error. Surge, heave and pitch amplitudes for $t \ge 5$~s are also
+  compared.
+\end{itemize}
+
+\paragraph{Outcome.} All 24 runs reached 10~s; none crashed.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+Heave error, partitioned / monolithic & maxCo 0.5 & maxCo 0.25 & maxCo 0.1 \\
+\midrule
+1 corrector, $r = 0.4$ & 7.1\% / 7.2\% & 3.5\% / 3.1\% & 0.9\% / 0.9\% \\
+2 correctors, $r = 0.4$ & 10\% / 6.3\% & 10\% / 2.6\% & \textbf{14\%} / 0.3\% \\
+3 correctors, $r = 0.4$ & 6.8\% / 5.1\% & 5.4\% / 2.3\% & \textbf{6.2\%} / 0.3\% \\
+3 correctors, unrelaxed & 4.2\% / 4.2\% & 2.5\% / 2.1\% & 0.9\% / reference \\
+\midrule
+Run time (s), monolithic: 1 corrector / 3 unrelaxed & 1741 / 5591 & 3774 / 9756 & 8795 / 23315 \\
+\bottomrule
+\end{tabular}
+\caption{Largest heave difference from the reference ($t \ge 5$~s, over the
+  reference heave amplitude), and run times (\texttt{ExecutionTime}).
+  Full table: \texttt{tutorials/floatRigidBody\_sweeps/summary.txt}.}
+\label{tab:timestep}
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{error_vs_maxCo.png}
+  \caption{Heave error against maxCo, one panel per corrector setting.
+    Monolithic (solid) converges with the time step in every panel.
+    Partitioned (dashed) converges with one corrector and unrelaxed, but not
+    with two or three relaxed correctors.}
+  \label{fig:errorCo}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.86\textwidth]{history_n2_Co0.1.png}
+  \caption{\texttt{n2\_Co0.1}, the worst partitioned case. Top two panels:
+    surge and heave of the box (centre of mass minus its initial position).
+    Bottom two: the difference from the reference. Monolithic lies on the
+    reference. Partitioned drifts steadily further in surge, while its
+    heave amplitude is right; its heave difference grows with the surge
+    drift.}
+  \label{fig:n2}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.86\textwidth]{history_n3_Co0.1.png}
+  \caption{\texttt{n3\_Co0.1}: the same pattern as Figure~\ref{fig:n2},
+    with about half the drift.}
+  \label{fig:n3}
+\end{figure}
+
+\begin{figure}[p]
+  \centering
+  \includegraphics[width=0.86\textwidth]{history_n1_Co0.1.png}
+  \caption{\texttt{n1\_Co0.1}: one corrector. Both solvers stay on the
+    reference and on each other; no surge drift.}
+  \label{fig:n1}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\textwidth]{error_vs_runtime.png}
+  \caption{Heave error against run time. Lower left is better.}
+  \label{fig:cost}
+\end{figure}
+
+%======================================================================
+\section{Discussion}
+
+\subsection{Stability}
+
+Relaxation does what eq.~\eqref{eq:g} predicts. Unrelaxed, the monolithic
+one-corrector run diverges by oscillation, as $|g| > 1$ predicts. With
+$r = 0.4$ it is stable at every time step tried. Since $r = 0.4$ gives
+$|g| \approx 0.04$ for the estimated mass ratio, there is a wide margin:
+anything below about 0.77 should be stable if the estimate is right.
+
+\subsection{The lag error converges}
+
+With one corrector the relaxed load lags, and the error is larger than with
+three unrelaxed correctors at the same step (7.2\% against 4.2\% at maxCo
+0.5; 0.9\% against the reference at maxCo 0.1). It falls steadily with the
+time step, though: from 7.2\% to 3.1\% to 0.9\%, at least in proportion to
+$\Delta t$. So the supervisor's concern is real but bounded: relaxed
+one-corrector results are time-step sensitive, and they converge.
+
+With two or three correctors, monolithic relaxation adds almost nothing:
+0.3\% at maxCo 0.1, against 2.1--4.2\% for the time-step error at the larger
+steps. Within a step the relaxed correctors converge quickly
+($|g| \approx 0.04$), so little lag is left by the last corrector.
+
+\subsection{Partitioned with more than one relaxed corrector}
+
+This is the unexpected result. Partitioned with two or three relaxed
+correctors does not converge with the time step; its error is largest at
+the smallest step. Unrelaxed partitioned with three correctors converges
+normally (0.9\% at maxCo 0.1), and so does relaxed partitioned with one
+corrector. The problem needs both relaxation and more than one corrector.
+
+The histories (Figures~\ref{fig:n2}--\ref{fig:n1}) show its nature. It is
+not a heave problem: the heave amplitude is within 1\% of the reference. It
+is a slow drift in surge. The box drifts towards the anchor as the waves
+build up, and the partitioned box drifts further. It is a
+growing offset, not an oscillation. Surge has only the weak restoring force
+of a slack, unpretensioned line, so a small bias in the mean horizontal
+force produces a large offset.
+
+The heave error follows from the drift. A box displaced by $\delta x$ in a
+wave of length $\lambda$ meets the wave with a phase shift
+$2\pi\,\delta x/\lambda$, so its heave differs from the reference by about
+$A_\text{heave}\,2\pi\,|\delta x|/\lambda$:
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{llccc}
+\toprule
+Case & Solver & mean surge offset, 8--10~s & heave difference & predicted by the phase shift \\
+\midrule
+\texttt{n2\_Co0.1} & partitioned & $-22.1$~mm & 1.39~mm & 1.24~mm \\
+\texttt{n3\_Co0.1} & partitioned & $-9.4$~mm & 0.61~mm & 0.53~mm \\
+\texttt{n2\_Co0.25} & partitioned & $-15.2$~mm & 1.01~mm & 0.86~mm \\
+\texttt{n1\_Co0.1} & partitioned & $-0.9$~mm & 0.08~mm & 0.05~mm \\
+\texttt{n3\_Co0.1\_r1} & partitioned & $-0.65$~mm & 0.08~mm & 0.04~mm \\
+\texttt{n2\_Co0.1} & monolithic & $-0.4$~mm & 0.03~mm & 0.02~mm \\
+\texttt{n3\_Co0.1} & monolithic & $-0.2$~mm & 0.01~mm & 0.01~mm \\
+\bottomrule
+\end{tabular}
+\caption{Surge offset from the reference and the heave difference it
+  explains ($A_\text{heave} = 9.8$~mm, $\lambda = 1.09$~m).}
+\end{table}
+
+Where the drift is large, the phase shift accounts for 85--90\% of the
+heave difference. The partitioned heave error is therefore a surge error in
+disguise.
+
+The cause inside \texttt{FvBeamNewmark} has not been found. Two features of
+the partitioned relaxation that the monolithic one lacks are the obvious
+places to look, but neither has been checked:
+\begin{itemize}
+\item it relaxes the \emph{total} acceleration, so the line force, already
+  lagged one corrector, is relaxed too. A line that is alternately slack and
+  taut is strongly nonlinear, and averaging its force over correctors could
+  bias its mean;
+\item the relaxed value carried from corrector to corrector, and from the
+  last corrector of one step to the first of the next, may not be the
+  quantity it should be once there is more than one corrector per step.
+  The one-corrector runs, which only carry it across steps, do not drift.
+\end{itemize}
+The partitioned \texttt{n2\_Co0.1} run also took 2.7\% more time steps than
+monolithic (26119 against 25439), which suggests extra velocity noise
+raising the Courant number. Separately, \texttt{updateAcceleration} keeps
+its first-call flag in a \texttt{static bool}, shared by every body in a
+run. That does not matter for one body.
+
+\subsection{Monolithic against partitioned}
+
+With the same relaxation and one corrector, the two solvers agree to within
+0.2--1.0\% of the heave amplitude (0.2\%, 0.5\% and 1.0\% at maxCo 0.1, 0.25
+and 0.5): the beam lag in the partitioned
+solver costs almost nothing here. With more correctors the monolithic
+solver behaves as a coupled solver should, converging to the reference as
+$\Delta t \to 0$. The partitioned solver does not, for the reason above.
+Unrelaxed, with three correctors, they agree to 0.8--1.0\%.
+
+\subsection{Cost}
+
+Run time scales with the number of time steps times the number of
+correctors, because the CFD dominates (\texttt{n3\_Co0.1\_r1} takes 2.65
+times as long as \texttt{n1\_Co0.1}). One
+relaxed corrector is therefore about three times cheaper per step than
+three. For this case it is the better buy (Figure~\ref{fig:cost}):
+\begin{itemize}
+\item \texttt{n1\_Co0.1} monolithic: 0.9\% in 8795~s, against 2.1\% in
+  9756~s for \texttt{n3\_Co0.25\_r1};
+\item \texttt{n1\_Co0.25} monolithic: 3.1\% in 3774~s, against 4.2\% in
+  5591~s for \texttt{n3\_Co0.5\_r1}.
+\end{itemize}
+
+\subsection{Relation to FloatStepper}
+
+Relaxation treats the added mass indirectly, by damping it. It needs a
+hand-picked $r$ below a limit that depends on an unknown, changing mass
+ratio, and it leaves a lag error. FloatStepper instead puts a computed
+added-mass matrix into the equation of motion and needs no outer
+correctors. These runs are the relaxation baseline to compare an
+added-mass option in \texttt{beamFoamCoupled} with, if one is added. The
+cheapest step towards it is to compute only the added-mass matrix and use
+it in the correctors; the per-corrector factor then becomes
+$(m_a - \hat m_a)/(m_b + \hat m_a)$ for an estimate $\hat m_a$, close to
+zero with no $r$ to tune.
+
+%======================================================================
+\section{Limitations}
+
+\begin{itemize}
+\item One case: one body, one line, one wave. Heavier or lighter bodies,
+  other mass ratios and taut lines are untested.
+\item One relaxation factor, 0.4. Neither the lag error nor the partitioned
+  drift has been mapped against $r$.
+\item The reference has three correctors, not a converged coupling, and is
+  itself at a finite time step.
+\item The mass ratio 1.6 is an estimate. The stability model has no beam
+  and a constant added mass.
+\item The error measure is heave-based. Surge errors are larger in the
+  partitioned runs and are reported as amplitudes and in the plots, not in
+  the headline number.
+\end{itemize}
+
+%======================================================================
+\section{Next steps}
+
+\begin{enumerate}
+\item Find the cause of the partitioned surge drift with relaxed multiple
+  correctors (e.g.\ log the line force per corrector in \texttt{n2\_Co0.1}
+  partitioned, or relax only the fluid part in \texttt{FvBeamNewmark}).
+\item A short sweep of $r$ (e.g.\ 0.2, 0.4, 0.6) with one corrector, to see
+  how the lag error depends on it.
+\item An added-mass option for \texttt{beamFoamCoupled}, compared against
+  these results.
+\end{enumerate}
+
+%======================================================================
+\section{Reproducing}
+
+\begin{itemize}
+\item Code: moorFV \texttt{88f3636}, branch
+  \texttt{feature-beamFoamCoupled-relaxation} (solids4foam/moorFV); beamFoam
+  \texttt{colm\_6DOF\_solver} on the cmca01 fork.
+\item Study: \url{tutorials/floatRigidBody_sweeps/runTimestep}
+  (\texttt{NJOBS}, \texttt{MOORFV\_LIBDIR}); summary with
+  \texttt{./summarise.py timestep}. About 50 CPU hours.
+\item Plots: \texttt{tutorials/plot\_floatRigidBody\_timestep.py}.
+\item This report: \texttt{documentation/source/relaxationStudy}:
+  \texttt{python makeFigures.py}, then \texttt{latexmk -pdf
+  relaxationStudy.tex}, and copy the PDF to \texttt{documentation/}. The
+  one-corrector check runs were made outside the repository, in
+  \texttt{run/relaxTest/\{r1,r0.4\}} (\texttt{RELAXTEST\_DIR}).
+\end{itemize}
+
+\end{document}
